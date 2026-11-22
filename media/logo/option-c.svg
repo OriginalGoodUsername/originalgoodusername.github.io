@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>VP</title>
+  <path d="M8 12 25 52 42 12H54V32H34" stroke="#397bc4" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M42 12V52" stroke="#c84438" stroke-width="7"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="422" viewBox="0 0 350 422" role="img" aria-labelledby="title desc">
+  <title id="title">Rover system diagram</title>
+  <desc id="desc">RPLIDAR C1 scan data goes to a Raspberry Pi 5 running ROS 2 and slam_toolbox. Serial micro-ROS links the Pi to an RP2040 for real-time control of four motors. Four wheel encoders and an IMU provide odometry. The diagram shows data flow, not wiring or sensor bus connections.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#aab7c4"/></marker>
+  </defs>
+  <rect width="350" height="422" fill="#151b22"/>
+  <g font-family="Arial, sans-serif" font-size="16" fill="#edf1f4" text-anchor="middle">
+    <g fill="#202a35" stroke="#aab7c4">
+      <rect x="40" y="40" width="300" height="42"/>
+      <rect x="40" y="110" width="300" height="62"/>
+      <rect x="40" y="216" width="300" height="52"/>
+      <rect x="40" y="296" width="300" height="42"/>
+      <rect x="40" y="366" width="300" height="52"/>
+    </g>
+    <text x="190" y="67">RPLIDAR C1</text>
+    <text x="190" y="136">Raspberry Pi 5</text>
+    <text x="190" y="158">ROS 2 + slam_toolbox</text>
+    <text x="190" y="201" fill="#aab7c4">Serial micro-ROS</text>
+    <text x="190" y="237">RP2040</text>
+    <text x="190" y="257">Real-time motor control</text>
+    <text x="190" y="323">Four motors</text>
+    <text x="190" y="387">Four wheel encoders + IMU</text>
+    <text x="190" y="409">Odometry</text>
+  </g>
+  <g fill="none" stroke="#aab7c4" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M190 82V108"/>
+    <path d="M60 176V212" marker-start="url(#arrow)"/>
+    <path d="M190 268V294"/>
+    <path d="M40 392H14V141H38"/>
+  </g>
+</svg>

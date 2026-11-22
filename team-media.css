@@ -1,0 +1,55 @@
+.team-interaction { margin-block: 0 56px; }
+.team-interaction .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.interaction-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
+.interaction-heading .section-title { font-size: 40px; margin: 0; }
+.interaction-heading p { color: var(--muted); font-size: 18px; }
+.team-render-stage { position: relative; aspect-ratio: 8 / 5; background: var(--page); border: 1px solid var(--line); overflow: hidden; }
+.team-render-stage > img { width: 100%; height: 100%; object-fit: contain; }
+.render-kind { position: absolute; top: 14px; left: 16px; color: var(--muted); font-size: 16px; line-height: 1.4; pointer-events: none; }
+.team-render-stage .render-kind { z-index: 2; }
+.compare-stage > img { position: absolute; inset: 0; }
+.compare-stage [data-compare-reveal] { clip-path: inset(0 0 0 var(--position)); }
+.compare-boundary { position: absolute; top: 0; bottom: 0; left: var(--position); width: 2px; transform: translateX(-1px); background: var(--text); pointer-events: none; }
+.compare-stage input[type="range"] { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; border: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: ew-resize; touch-action: pan-y; }
+.compare-stage input[type="range"]::-webkit-slider-runnable-track { height: 44px; background: transparent; }
+.compare-stage input[type="range"]::-moz-range-track { height: 44px; background: transparent; }
+.compare-stage input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 44px; height: 44px; border: 3px solid var(--page); outline: 2px solid var(--text); border-radius: 50%; background: var(--text); }
+.compare-stage input[type="range"]::-moz-range-thumb { width: 38px; height: 38px; border: 3px solid var(--page); outline: 2px solid var(--text); border-radius: 50%; background: var(--text); }
+.compare-stage:focus-within { outline: 3px solid var(--accent); outline-offset: 4px; }
+.compare-stage input[type="range"]:focus-visible { outline: 0; }
+.compare-labels { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 17px; }
+.compare-labels span { display: flex; flex-wrap: wrap; gap: 5px 12px; }
+.compare-labels strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+.compare-labels span:last-child { justify-content: flex-end; text-align: right; }
+.interaction-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.interaction-buttons button, .spin-start { min-width: 44px; min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+.interaction-buttons button:hover, .spin-start:hover { border-color: var(--accent); }
+.interaction-buttons button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--page); }
+.compare-buttons { margin-top: 20px; }
+.interaction-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.interaction-controls output { color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+.interaction-help { color: var(--muted); font-size: 16px; margin: 12px 0 0; }
+.team-interaction figcaption { max-width: 72ch; margin-top: 12px; }
+.interaction-note { margin-top: 16px; max-width: 72ch; }
+.spin-stage { cursor: grab; touch-action: pan-y; user-select: none; }
+.spin-stage.is-dragging { cursor: grabbing; }
+.spin-start { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.gear-stage { display: grid; }
+.gear-stage img { grid-area: 1 / 1; }
+.gear-stage [data-gear-image="new"] { opacity: 0; }
+[data-gear="new"] .gear-stage [data-gear-image="new"] { opacity: 1; }
+[data-gear="new"] .gear-stage [data-gear-image="old"] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .gear-stage img { transition: opacity 220ms ease-out; }
+}
+@media (max-width: 680px) {
+  .team-interaction { margin-bottom: 40px; }
+  .interaction-heading { margin-bottom: 16px; }
+  .interaction-heading .section-title { font-size: 32px; }
+  .interaction-heading p { font-size: 17px; }
+  .render-kind { top: 8px; left: 10px; }
+  .compare-labels { font-size: 16px; }
+  .compare-labels span { display: block; }
+  .compare-labels strong { display: block; }
+  .spin-start { bottom: 12px; }
+}

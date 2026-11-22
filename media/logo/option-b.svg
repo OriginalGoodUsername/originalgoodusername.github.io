@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>VP</title>
+  <g stroke="#397bc4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 12 32 48 52 12M32 48 12 52M32 48 52 52"/>
+    <circle cx="12" cy="12" r="8"/><circle cx="52" cy="12" r="8"/>
+    <circle cx="12" cy="52" r="8"/><circle cx="52" cy="52" r="8"/>
+  </g>
+  <path d="m32 24 6 13-6 10-6-10Z" fill="#c84438"/>
+</svg>

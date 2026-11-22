@@ -1,0 +1,328 @@
+{
+  "model": "quadcopter",
+  "units": "m",
+  "front": "+Z",
+  "description": "3D model of the build. Frame, motors, ESCs and propellers are bought parts.",
+  "orientation": {
+    "text": "The red arms face forward.",
+    "review": {
+      "id": "quadcopter-model-red-front",
+      "basis": "Master default in T-066 and DRONE_MODEL_APPROACH; the photos do not establish the flight controller nose direction.",
+      "ask": "Are the red arms the front of your drone?"
+    }
+  },
+  "assumptions": {
+    "foam": {
+      "text": "The black foam covers the BMP280 barometer.",
+      "review": {
+        "id": "quadcopter-model-barometer-foam",
+        "basis": "T-074 master default. The foam is visible in photo_02 but the covered board is hidden.",
+        "ask": "Does the black foam cover the BMP280?"
+      }
+    },
+    "sensors": {
+      "text": "The MPU6500 and QMC5883L breakouts sit beside the ESP32 on the blue protoboard.",
+      "review": {
+        "id": "quadcopter-model-sensor-placement",
+        "basis": "T-074 master default. The hardware list confirms the sensors; photo_02 does not establish each breakout position.",
+        "ask": "Are both exposed breakouts beside the ESP32, as modelled?"
+      }
+    },
+    "battery_capacity": {
+      "text": "The model uses a 3S 2200 mAh battery.",
+      "review": {
+        "id": "quadcopter-model-battery-capacity",
+        "basis": "T-074 requests a typical 2200 mAh pack. The reference size is 102 x 32 x 22.4 mm from https://www.roaringtopusa.com/25C-2200MAH-3S-LIPO. Vraj's capacity and pack dimensions are unconfirmed.",
+        "ask": "What capacity and dimensions are printed on your 3S pack?"
+      }
+    },
+    "battery_position": {
+      "text": "The battery is strapped underneath the lower plate.",
+      "review": {
+        "id": "quadcopter-model-battery-position",
+        "basis": "T-074 master default. The pack location is partly hidden in photo_02.",
+        "ask": "Is the battery strapped under the lower plate?"
+      }
+    },
+    "controller": {
+      "text": "The model follows the ESP32 controller board and blue protoboard in photo_02.",
+      "review": {
+        "id": "quadcopter-model-current-controller",
+        "basis": "T-074 makes photo_02 the reference where the photos differ. The current controller board has not been confirmed.",
+        "ask": "Is the controller shown in photo_02 still the current board?"
+      }
+    },
+    "routing": {
+      "text": "The model uses tidied cable routes along the arms and plate edges. Jumper endpoints are approximate.",
+      "review": {
+        "id": "quadcopter-model-wire-routing",
+        "basis": "T-085 requests flat three-wire ESC signal leads and short motor and power routes. Photo_02 establishes the component positions but hides pin assignments and plate connections. These paths illustrate the requested tidier appearance rather than document wiring.",
+        "ask": "Do these tidied routes and approximate endpoints represent your build clearly?"
+      }
+    },
+    "electronics_size": {
+      "text": "The ESC bodies and controller board outlines are scaled visual estimates from photo_02.",
+      "review": {
+        "id": "quadcopter-model-electronics-size",
+        "basis": "The ESC silhouette is scaled from the adjacent 37 mm model arm. Board sizes use the top plate as a reference. Perspective limits both estimates.",
+        "ask": "Do the ESC and board proportions look right beside your hardware?"
+      }
+    }
+  },
+  "checks": {
+    "motor_diagonal_m": 0.45,
+    "prop_diameter_m": 0.254,
+    "tolerance_m": 0.001
+  },
+  "rotors": [
+    {
+      "node": "rotor_fl",
+      "clockwise_from_above": true
+    },
+    {
+      "node": "rotor_fr",
+      "clockwise_from_above": false
+    },
+    {
+      "node": "rotor_rl",
+      "clockwise_from_above": false
+    },
+    {
+      "node": "rotor_rr",
+      "clockwise_from_above": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "plates",
+      "label": "F450 centre plates",
+      "bought": true,
+      "nodes": [
+        "frame_bottom_plate",
+        "frame_top_plate"
+      ],
+      "explode": {
+        "mode": "nodes",
+        "by_node_m": {
+          "frame_bottom_plate": [
+            0,
+            -0.045,
+            0
+          ],
+          "frame_top_plate": [
+            0,
+            0.03,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "arms",
+      "label": "F450 frame arms",
+      "bought": true,
+      "nodes": [
+        "arm_fl",
+        "arm_fr",
+        "arm_rl",
+        "arm_rr"
+      ],
+      "explode": {
+        "mode": "radial",
+        "distance_m": 0.08
+      }
+    },
+    {
+      "id": "motors",
+      "label": "A2212 motors",
+      "bought": true,
+      "nodes": [
+        "motor_fl",
+        "rotor_fl",
+        "motor_fr",
+        "rotor_fr",
+        "motor_rl",
+        "rotor_rl",
+        "motor_rr",
+        "rotor_rr"
+      ],
+      "explode": {
+        "mode": "vector",
+        "by_m": [
+          0,
+          0.11,
+          0
+        ]
+      }
+    },
+    {
+      "id": "propellers",
+      "label": "1045 propellers",
+      "bought": true,
+      "nodes": [
+        "prop_fl",
+        "prop_fr",
+        "prop_rl",
+        "prop_rr"
+      ],
+      "explode": {
+        "mode": "vector",
+        "by_m": [
+          0,
+          0.13,
+          0
+        ]
+      }
+    },
+    {
+      "id": "escs",
+      "label": "40 A ESCs",
+      "bought": true,
+      "nodes": [
+        "esc_fl",
+        "esc_fr",
+        "esc_rl",
+        "esc_rr"
+      ],
+      "explode": {
+        "mode": "nodes",
+        "by_node_m": {
+          "esc_fl": [
+            0.035,
+            0.06,
+            0.035
+          ],
+          "esc_fr": [
+            -0.035,
+            0.06,
+            0.035
+          ],
+          "esc_rl": [
+            0.035,
+            0.06,
+            -0.035
+          ],
+          "esc_rr": [
+            -0.035,
+            0.06,
+            -0.035
+          ]
+        }
+      }
+    },
+    {
+      "id": "fc_board",
+      "label": "Wired protoboard",
+      "bought": false,
+      "nodes": [
+        "fc_board"
+      ],
+      "explode": {
+        "mode": "vector",
+        "by_m": [
+          0,
+          0.14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "esp32",
+      "label": "ESP32 development board",
+      "bought": true,
+      "nodes": [
+        "esp32"
+      ],
+      "explode": {
+        "mode": "vector",
+        "by_m": [
+          0,
+          0.23,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sensors",
+      "label": "Sensor breakouts",
+      "bought": true,
+      "nodes": [
+        "imu_mpu6500",
+        "baro_bmp280",
+        "mag_qmc5883l"
+      ],
+      "explode": {
+        "mode": "nodes",
+        "by_node_m": {
+          "imu_mpu6500": [
+            -0.045,
+            0.3,
+            0
+          ],
+          "baro_bmp280": [
+            0,
+            0.3,
+            0.025
+          ],
+          "mag_qmc5883l": [
+            0.045,
+            0.3,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "battery",
+      "label": "3S LiPo and strap",
+      "bought": true,
+      "nodes": [
+        "battery"
+      ],
+      "explode": {
+        "mode": "vector",
+        "by_m": [
+          0,
+          -0.07,
+          0.14
+        ]
+      }
+    },
+    {
+      "id": "wiring",
+      "label": "Power and signal wiring",
+      "bought": false,
+      "nodes": [
+        "power_lead",
+        "wiring_motor",
+        "wiring_power",
+        "wiring_signal"
+      ],
+      "explode": {
+        "mode": "nodes",
+        "by_node_m": {
+          "power_lead": [
+            -0.12,
+            0.4,
+            0
+          ],
+          "wiring_motor": [
+            0,
+            0.4,
+            0
+          ],
+          "wiring_power": [
+            0,
+            0.45,
+            0
+          ],
+          "wiring_signal": [
+            0,
+            0.48,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

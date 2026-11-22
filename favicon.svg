@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#f8f7f3"/><text x="32" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#21665e">VP</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>VP</title>
+  <g stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#c84438" d="M7 12 25 51H56"/>
+    <path stroke="#397bc4" d="M25 51 42 11V5"/>
+    <path stroke="#27834c" d="M42 11h7c15 0 15 22 0 22H33M25 51 12 59"/>
+  </g>
+</svg>

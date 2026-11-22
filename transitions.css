@@ -1,0 +1,12 @@
+/* Unsupported browsers ignore this opt-in and follow the same ordinary links. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+  [data-transition-lead] { view-transition-name: var(--transition-name, none); }
+  ::view-transition-group(*) { animation-duration: 280ms; animation-timing-function: ease-out; }
+  ::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .site-header, [data-transition-lead], [data-transition-source] { view-transition-name: none !important; }
+}

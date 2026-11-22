@@ -1,0 +1,9 @@
+/* HTML is the default. Only an allowed JS start enables these two elements. */
+.lidar-intro, .lidar-intro-skip { display: none; }
+.lidar-intro[data-active] { display: block; position: fixed; inset: 0; z-index: 1000; pointer-events: none; contain: strict; will-change: opacity; }
+.lidar-intro canvas { display: block; width: 100%; height: 100%; }
+.lidar-intro-skip[data-active] { display: block; position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 1001; min-width: 64px; min-height: 44px; padding: 8px 16px; border: 1px solid #435260; border-radius: 0; font: inherit; font-size: 16px; cursor: pointer; }
+.lidar-intro-skip:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .lidar-intro[data-active], .lidar-intro-skip[data-active] { display: none; }
+}

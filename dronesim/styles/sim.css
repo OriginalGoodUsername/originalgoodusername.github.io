@@ -1,0 +1,85 @@
+
+.flight-stage { position: relative; overflow: hidden; isolation: isolate; background: var(--sim-stage); color: var(--sim-text); min-height: 340px; }
+.flight-stage {
+  --sim-accent: #ed8c7c; --sim-accent-text: #151b22; --sim-stage: #272e3b; --sim-text: #edf0f2; --sim-muted: #b7c0c7;
+  --sim-panel: #20252cf2; --sim-border: #515b65; --sim-hover: #333c46;
+  --sim-strong-border: #8d9aa5; --sim-focus: #ed9c90; --sim-meter: #9eafb8;
+  --sim-horizon-sky: #546578; --sim-horizon-line: #d7e1e5; --sim-horizon-ground: #3c4143;
+  --sim-stick: #303941e6; --sim-thumb: #697a87f2; --sim-crosshair: #96a4ae80;
+}
+.sim-controls .sim-honesty { color: var(--sim-muted); margin-bottom: 8px; max-width: 38ch; }
+.flight-stage:focus-visible { outline: 2px solid var(--sim-focus); outline-offset: 3px; }
+.flight-stage [hidden] { display: none !important; }
+.flight-stage .sim-poster, .flight-stage .sim-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.flight-stage .sim-poster { object-fit: cover; z-index: 0; }
+.flight-stage .sim-canvas { z-index: 1; visibility: hidden; }
+.flight-stage[data-ready="true"] .sim-canvas { visibility: visible; }
+.sim-hud { position: absolute; inset: 0; z-index: 2; pointer-events: none; font: 14px/1.5 var(--sim-font, system-ui, sans-serif); }
+.sim-hud button { font: inherit; color: var(--sim-text); background: var(--sim-panel); border: 1px solid var(--sim-border); border-radius: 0; min-height: 44px; padding: 6px 12px; cursor: pointer; pointer-events: auto; }
+.sim-hud button:hover { background: var(--sim-hover); border-color: var(--sim-strong-border); }
+.sim-hud button:focus-visible { outline: 2px solid var(--sim-focus); outline-offset: 2px; }
+.sim-actions { position: absolute; top: 16px; right: 16px; display: flex; gap: 5px; }
+.sim-readout { position: absolute; top: 16px; left: 18px; display: grid; grid-template-columns: auto auto; gap: 0 16px; padding: 5px 9px; background: var(--sim-panel); font-variant-numeric: tabular-nums; }
+.sim-flight-state { grid-column: 1 / -1; font-weight: 600; }
+.sim-flight-mode { grid-column: 1 / -1; color: var(--sim-muted); }
+.sim-controls { position: absolute; left: 18px; bottom: 18px; background: var(--sim-panel); border-left: 2px solid var(--sim-border); padding: 9px 12px; max-width: min(440px, calc(100% - 44px)); }
+.sim-controls p { margin: 2px 0; }
+.sim-controls kbd { font: inherit; color: var(--sim-text); }
+.sim-control-separator { padding: 0 5px; color: var(--sim-muted); }
+.sim-gamepad { margin-top: 7px !important; overflow-wrap: anywhere; color: var(--sim-muted); }
+.sim-gamepad-guide { color: var(--sim-muted); }
+.sim-touch-guide { display: none; }
+.sim-instruments { position: absolute; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 14px; }
+.sim-horizon { width: 62px; height: 62px; overflow: hidden; position: relative; border-radius: 50%; border: 1px solid var(--sim-strong-border); background: var(--sim-panel); }
+.sim-horizon-plane { position: absolute; width: 160px; height: 160px; top: -49px; left: -49px; background: linear-gradient(to bottom, var(--sim-horizon-sky) 0 49.5%, var(--sim-horizon-line) 49.5% 50.5%, var(--sim-horizon-ground) 50.5% 100%); }
+.sim-horizon-cross { position: absolute; width: 38px; left: 12px; top: 30px; border-top: 2px solid var(--sim-text); }
+.sim-horizon-cross::after { content: ''; display: block; height: 7px; border-left: 2px solid var(--sim-text); position: absolute; left: 18px; top: -2px; }
+.sim-motors { display: flex; gap: 5px; }
+.sim-motor { display: flex; flex-direction: column; text-align: center; gap: 3px; }
+.sim-motor > div { width: 8px; height: 37px; background: var(--sim-stick); border: 1px solid var(--sim-border); position: relative; overflow: hidden; }
+.sim-motor i { position: absolute; inset: 0; background: var(--sim-meter); transform-origin: bottom; transform: scaleY(0); }
+.sim-touch { position: absolute; inset: auto 22px 24px; display: flex; justify-content: space-between; }
+.sim-stick-wrap { display: grid; justify-items: center; gap: 8px; }
+.sim-stick-wrap > span { background: var(--sim-panel); padding: 1px 5px; }
+.sim-stick { width: 108px; height: 108px; position: relative; border: 1px solid var(--sim-border); border-radius: 50%; background: var(--sim-stick); pointer-events: auto; touch-action: none; user-select: none; }
+.sim-stick::before, .sim-stick::after { content: ''; position: absolute; background: var(--sim-crosshair); }
+.sim-stick::before { left: 50%; top: 10%; height: 80%; width: 1px; }
+.sim-stick::after { top: 50%; left: 10%; width: 80%; height: 1px; }
+.sim-stick i { position: absolute; width: 34px; height: 34px; left: 37px; top: 37px; border: 1px solid var(--sim-strong-border); border-radius: 50%; background: var(--sim-thumb); z-index: 1; }
+.sim-crash { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); padding: 7px 16px; font-size: 14px; background: var(--sim-panel); color: var(--sim-text); }
+.sim-load { position: absolute; z-index: 3; top: 50%; left: 50%; transform: translate(-50%, -50%); font: inherit; padding: 11px 18px; border: 1px solid var(--sim-border); background: var(--sim-panel); color: var(--sim-text); cursor: pointer; }
+@media (max-width: 680px) {
+  .sim-actions { top: 12px; left: 12px; right: 12px; flex-wrap: wrap; gap: 4px; }
+  .sim-hud button { padding: 5px 5px; min-width: 44px; min-height: 44px; }
+  .sim-readout { top: 64px; left: 12px; padding: 4px 7px; }
+  .sim-controls { left: 12px; bottom: 12px; padding: 7px 9px; }
+  .sim-instruments { top: 67px; right: 14px; bottom: auto; gap: 10px; }
+  .sim-horizon { width: 52px; height: 52px; }
+  .sim-horizon-plane { top: -54px; left: -54px; }
+  .sim-horizon-cross { left: 7px; top: 25px; }
+}
+@media (pointer: coarse) {
+  .sim-keyboard-guide { display: none; }
+  .sim-touch-guide { display: block; }
+  .sim-controls { top: 148px; bottom: auto; max-width: calc(100% - 44px); }
+  .sim-gamepad-guide { display: none; }
+  .sim-gamepad { margin-top: 2px !important; }
+  .sim-hud button { min-height: 44px; }
+}
+
+.flight-stage[data-hero="true"] .sim-poster { object-fit: contain; }
+.flight-stage[data-hero="true"] .sim-hud[data-mode="showcase"] .sim-actions {
+  top: auto; bottom: 24px; left: 0; right: 0; justify-content: center;
+}
+.flight-stage[data-hero="true"] .sim-load {
+  top: auto; bottom: 24px; transform: translateX(-50%); min-height: 44px;
+}
+.flight-stage [data-action="fly"], .flight-stage[data-hero="true"] .sim-load {
+  background: var(--sim-accent); border-color: var(--sim-accent); color: var(--sim-accent-text);
+  padding: 10px 24px; font-size: 16px;
+}
+.flight-stage [data-action="fly"]:hover, .flight-stage[data-hero="true"] .sim-load:hover {
+  background: var(--sim-text); border-color: var(--sim-text); color: var(--sim-accent-text);
+}
+.flight-stage .sim-load:focus-visible { outline: 2px solid var(--sim-focus); outline-offset: 3px; }
+.flight-stage .sim-stick { box-sizing: border-box; }

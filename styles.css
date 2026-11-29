@@ -59,6 +59,11 @@
   --sim-sky: #253744;
   --measure: 68ch;
   --reel-caption-bg: #151b22ed;
+  /* v8 spacing scale (4 px base) and type scale. New components use only these. */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --text-sm: 16px; --text-md: 18px; --text-lg: 22px; --text-xl: 28px;
+  --text-2xl: clamp(36px, 4.4vw, 48px); --text-3xl: clamp(48px, 6.4vw, 80px);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; scroll-behavior: smooth; }
@@ -537,4 +542,122 @@ figcaption { color: var(--muted); font-size: 16px; line-height: 1.35; margin-top
   .case-study .case-section .section-title { font-size: 28px; }
   .media-slot .slot-frame { padding: 16px; }
   .slot-frame p { line-height: 1.3; }
+}
+
+/* ============ v8 (T-130): one spacing and type scale, homepage, project template, intro ============ */
+.button-link { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; font-size: var(--text-sm); font-weight: 500; }
+.button-link.primary { background: var(--accent); color: var(--on-accent); }
+.button-link.primary:hover { background: var(--text); border-color: var(--text); color: var(--page); }
+
+/* Homepage hero: name, then copy beside the flight sim. */
+.hero { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--space-6) var(--space-7); padding-block: var(--space-6) var(--space-7); }
+.hero-name { position: relative; padding-bottom: var(--space-4); }
+.hero-name::after { content: ''; position: absolute; left: .04em; bottom: 0; width: min(300px, 40%); height: 4px;
+  background: linear-gradient(90deg, var(--axis-m) 0 33.3%, var(--axis-e) 33.3% 66.6%, var(--axis-s) 66.6% 100%); transform-origin: left center; }
+.hero-copy { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: var(--space-5); }
+.hero-copy .hero-intro { margin: 0; font-size: var(--text-lg); line-height: 1.45; max-width: 34ch; }
+.hero-copy .discipline-legend { margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.hero-copy .hero-links { margin: 0; gap: 0 var(--space-5); }
+.hero-copy .hero-links a:first-child { flex-basis: auto; }
+.hero-sim { grid-column: 2; grid-row: 2; }
+
+/* Section heads: title, one supporting line, a rule above. */
+.home-section { padding-top: var(--space-8); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--line); padding-top: var(--space-6); margin-bottom: var(--space-6); }
+.section-head .section-title { margin: 0; }
+.section-dek { color: var(--muted); font-size: var(--text-md); max-width: 46ch; }
+
+/* Project-page template. */
+.cs-page { max-width: 1120px; }
+.cs-head { padding: var(--space-2) 0 var(--space-5); }
+.cs-page [data-cs="hero"] { max-width: 960px; margin: 0 0 var(--space-6); }
+.cs-summary { font-size: var(--text-lg); line-height: 1.45; max-width: 60ch; margin-bottom: var(--space-6); }
+.cs-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-7);
+  border-block: 1px solid var(--line); padding-block: var(--space-4); }
+.cs-facts dl { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-7); }
+.cs-facts dt { color: var(--muted); font-size: var(--text-sm); }
+.cs-facts dd { margin: var(--space-1) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-md); }
+.cs-facts dd .disciplines { margin: 0; }
+.cs-facts .cs-quick { margin: 0; }
+.cs-section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-4) var(--space-7); margin-top: var(--space-8); }
+.inner-page .cs-section h2.section-title { font-size: var(--text-xl); line-height: 1.1; margin: 0; padding-top: var(--space-1); }
+.cs-body { min-width: 0; }
+.cs-body .prose p { max-width: 65ch; }
+.cs-step + .cs-step { border-top: 1px solid var(--line); margin-top: var(--space-6); padding-top: var(--space-6); }
+.cs-step h3, .cs-specs h3, .cs-ownership h3, .cs-next h3 { font-size: var(--text-lg); font-weight: 600; line-height: 1.25; margin-bottom: var(--space-3); }
+.cs-step.case-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.cs-specs { border-top: 1px solid var(--line); margin-top: var(--space-6); padding-top: var(--space-6); }
+.cs-specs dl > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-4); border-top: 1px solid var(--line); padding-block: var(--space-3); }
+.cs-specs dt { color: var(--muted); }
+.cs-specs dd { margin: 0; }
+.cs-ownership { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-top: var(--space-6); }
+.cs-ownership ul { margin: 0; padding-left: 20px; }
+.cs-ownership li + li { margin-top: var(--space-1); }
+.cs-next { margin-top: var(--space-5); }
+.cs-try { margin-top: var(--space-8); }
+.cs-try .try-it, .cs-try .exploded-view, .cs-try .pcb-viewer { margin: 0 0 var(--space-7); max-width: 1120px; }
+.cs-try > section:last-child { margin-bottom: 0; }
+.inner-page .cs-try h2.section-title { font-size: var(--text-xl); margin-bottom: var(--space-4); }
+.cs-gallery .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+.cs-gallery .project-figure { margin: 0; }
+.cs-links ul, ul.cs-links { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+.cs-links li { border-top: 1px solid var(--line); }
+.cs-links li:last-child { border-bottom: 1px solid var(--line); }
+.cs-links li a { display: flex; align-items: center; min-height: 52px; text-decoration: none; }
+.cs-links li a::after { content: '\2192'; margin-left: auto; padding-left: var(--space-4); color: var(--muted); }
+.cs-links li a:hover { text-decoration: underline; }
+.cs-links .code-note { color: var(--muted); margin-top: var(--space-4); font-size: var(--text-sm); }
+.cs-page .project-lead { margin-bottom: var(--space-6); }
+.project-pagination { margin-top: var(--space-8); }
+.about-outside { margin-top: var(--space-7); }
+.inner-page .about-outside h2.section-title { font-size: var(--text-xl); margin-bottom: var(--space-3); }
+
+@media (max-width: 1100px) and (min-width: 681px) {
+  .hero { grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-5); }
+  .cs-section { grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-4) var(--space-6); }
+  .cs-step.case-pair { grid-template-columns: 1fr; gap: var(--space-4); }
+}
+@media (max-width: 680px) {
+  .hero { gap: 0; padding-block: var(--space-4) var(--space-6); }
+  .hero-name { padding-bottom: var(--space-3); }
+  .hero-name::after { height: 3px; width: 46%; }
+  .hero-copy { gap: var(--space-4); margin-top: var(--space-4); }
+  .hero-copy .hero-intro { font-size: var(--text-md); max-width: none; }
+  .hero-sim { margin-top: var(--space-5); }
+  .home-section { padding-top: var(--space-7); }
+  .section-head { padding-top: var(--space-5); margin-bottom: var(--space-5); }
+  .section-dek { font-size: var(--text-sm); }
+  .cs-summary { font-size: var(--text-md); margin-bottom: var(--space-5); }
+  .cs-facts { gap: var(--space-4); }
+  .cs-facts dl { gap: var(--space-4) var(--space-6); }
+  .cs-section { display: block; margin-top: var(--space-7); }
+  .inner-page .cs-section h2.section-title { margin-bottom: var(--space-4); font-size: 26px; }
+  .cs-step.case-pair { grid-template-columns: 1fr; gap: var(--space-4); }
+  .cs-specs dl > div { grid-template-columns: 110px minmax(0, 1fr); gap: var(--space-3); }
+  .cs-ownership { grid-template-columns: 1fr; gap: var(--space-5); }
+  .cs-gallery .gallery { grid-template-columns: 1fr; gap: var(--space-5); }
+  .cs-try { margin-top: var(--space-7); }
+}
+
+/* Intro, first visit only (js/intro-gate.js adds .intro-play). 1.2 s in total. Only transform and
+   opacity move: they run on the compositor, so a busy main thread (the desktop sim loading) cannot
+   stall them, and the finished page never reflows. Any input ends it (js/intro.js). */
+@keyframes v8-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v8-wipe { from { opacity: 0; transform: translateY(22%); } to { opacity: 1; transform: none; } }
+@keyframes v8-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes v8-fade { from { opacity: 0; } to { opacity: 1; } }
+.intro-play .hero-name { animation: v8-wipe 560ms cubic-bezier(.2, .7, .1, 1) 120ms both; }
+.intro-play .hero-name::after { animation: v8-rule 520ms cubic-bezier(.3, .6, .1, 1) 420ms both; }
+.intro-play .site-header { animation: v8-fade 300ms ease-out 0ms both; }
+.intro-play .hero-copy > * { animation: v8-rise 420ms cubic-bezier(.2, .7, .1, 1) both; }
+.intro-play .hero-copy > :nth-child(1) { animation-delay: 560ms; }
+.intro-play .hero-copy > :nth-child(2) { animation-delay: 640ms; }
+.intro-play .hero-copy > :nth-child(3) { animation-delay: 720ms; }
+.intro-play .hero-copy > :nth-child(4) { animation-delay: 780ms; }
+.intro-play .hero-sim { animation: v8-fade 480ms ease-out 650ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-play .hero-name, .intro-play .hero-name::after, .intro-play .site-header,
+  .intro-play .hero-copy > *, .intro-play .hero-sim { animation: none; }
 }

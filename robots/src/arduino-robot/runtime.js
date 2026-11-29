@@ -77,7 +77,8 @@ export async function createRobot(root,options) {
   }
   function resume(){root.dataset.paused=String(paused());renderer.controls.enabled=!paused();if(!paused()&&!frame){last=null;frame=requestAnimationFrame(tick);}}
   function pause(){renderer.controls.enabled=false;cancelAnimationFrame(frame);frame=0;last=null;clear();root.dataset.paused='true';}
-  function start(){if(disposed)return;running=true;root.dataset.running='true';renderer.resize();focus();resume();options.onStatus('Robot on. Choose Manual or Auto. Escape or Stop releases the controls.');}
+  function inViewport(){ const bounds = stage.getBoundingClientRect(); return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.right > 0 && bounds.top < innerHeight && bounds.left < innerWidth; }
+  function start(){if(disposed)return;stage.scrollIntoView({block:'nearest',behavior:'instant'});visible=inViewport();running=true;root.dataset.running='true';renderer.resize();focus();resume();options.onStatus('Robot on. Choose Manual or Auto. Escape or Stop releases the controls.');}
   function stop(){if(disposed)return;running=false;root.dataset.running='false';previousPad=null;pause();options.onStop();options.onStatus('Stopped. Start robot to continue, or Reset to return to the start.');}
   function setMode(mode){clear();selectMode(sim,mode);sim.lastAction=null;focus();if(visible&&!document.hidden)draw();}
   panel.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode),{signal}));
@@ -105,7 +106,7 @@ export async function createRobot(root,options) {
   for(const event of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(event,e=>{if(e.pointerId===pointer)clear();},{signal});
   document.addEventListener('visibilitychange',()=>document.hidden?pause():resume(),{signal});
   pref.addEventListener('change',()=>{if(options.reducedMotion===undefined)reducedMotion=pref.matches;},{signal});
-  const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)resume();else pause();});
+  const intersection=new IntersectionObserver(entries=>{visible=inViewport();if(visible)resume();else pause();});
   const resize=new ResizeObserver(()=>{if(!paused()){renderer.resize();draw();}});
   function dispose(){if(disposed)return;pause();disposed=true;abort.abort();intersection.disconnect();resize.disconnect();renderer.dispose();panel.remove();}
   try{renderer.resize();draw();intersection.observe(stage);resize.observe(stage);}catch(error){dispose();throw error;}

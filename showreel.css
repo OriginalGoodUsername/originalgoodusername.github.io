@@ -52,6 +52,17 @@
 .hero-sim .sim-caption { flex-wrap:nowrap; }
 @media (max-width:959px) {
   .reel-frame video { object-fit:cover; }
+  /* T-130 review item 6: phone cards are static previews (photo, title, tags, one summary
+     line, links). No Play button, view chips or per-slide caption, so no reserved gap and
+     every card has the same lines. Heavy reel media never loads on phones. */
+  .reel-card-transport, .reel-card-controls, .reel-card-caption, .reel-card .reel-caption-area { display:none !important; }
+  .reel-card .reel-card-links.text-links { margin-top:var(--space-2); }
+  .reel-card .reel-summary { margin-top:var(--space-1); }
+  /* Without controls a tap must not unlock autoplay: the image and title open the project. */
+  .reel-card { position:relative; }
+  .reel-card .reel-preview-button { display:none; }
+  .reel-card .reel-select::after { content:''; position:absolute; inset:0; }
+  .reel-card .reel-card-links { position:relative; z-index:1; }
 }
 @media (min-width:960px) {
   .reel-layout { grid-template-columns:minmax(0,800fr) minmax(0,408fr); gap:32px; align-items:start; }

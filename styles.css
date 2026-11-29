@@ -641,23 +641,43 @@ figcaption { color: var(--muted); font-size: 16px; line-height: 1.35; margin-top
   .cs-try { margin-top: var(--space-7); }
 }
 
-/* Intro, first visit only (js/intro-gate.js adds .intro-play). 1.2 s in total. Only transform and
+/* Intro, first visit only (js/intro-gate.js adds .intro-play). Under 1 s. Only transform and
    opacity move: they run on the compositor, so a busy main thread (the desktop sim loading) cannot
    stall them, and the finished page never reflows. Any input ends it (js/intro.js). */
 @keyframes v8-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes v8-wipe { from { opacity: 0; transform: translateY(22%); } to { opacity: 1; transform: none; } }
-@keyframes v8-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes v8-fade { from { opacity: 0; } to { opacity: 1; } }
 .intro-play .hero-name { animation: v8-wipe 560ms cubic-bezier(.2, .7, .1, 1) 120ms both; }
 .intro-play .hero-name::after { animation: v8-rule 520ms cubic-bezier(.3, .6, .1, 1) 420ms both; }
-.intro-play .site-header { animation: v8-fade 300ms ease-out 0ms both; }
-.intro-play .hero-copy > * { animation: v8-rise 420ms cubic-bezier(.2, .7, .1, 1) both; }
-.intro-play .hero-copy > :nth-child(1) { animation-delay: 560ms; }
-.intro-play .hero-copy > :nth-child(2) { animation-delay: 640ms; }
-.intro-play .hero-copy > :nth-child(3) { animation-delay: 720ms; }
-.intro-play .hero-copy > :nth-child(4) { animation-delay: 780ms; }
-.intro-play .hero-sim { animation: v8-fade 480ms ease-out 650ms both; }
+/* The opener, buttons, header and sim are never animated: they are visible and usable from
+   the first paint whatever the intro state (T-130 review item 11). */
 @media (prefers-reduced-motion: reduce) {
-  .intro-play .hero-name, .intro-play .hero-name::after, .intro-play .site-header,
-  .intro-play .hero-copy > *, .intro-play .hero-sim { animation: none; }
+  .intro-play .hero-name, .intro-play .hero-name::after { animation: none; }
+}
+
+/* T-130: Design Teams on the homepage, one compact component for all four teams. */
+.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+.home-teams-list .team-role-row { border-top: 2px solid var(--line); border-bottom: 0; padding: var(--space-4) 0 0; }
+.home-teams-list .team-role-row h3 { font-size: var(--text-xl); }
+.home-teams-list .team-role-row p { font-size: var(--text-sm); line-height: 1.4; margin: var(--space-1) 0 0; }
+.home-teams-list .team-full-name { color: var(--muted); }
+.home-teams-list .team-more a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 1100px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .team-grid { grid-template-columns: 1fr; gap: var(--space-4); } }
+
+/* T-130 review item 5: the hero figure takes its media's own aspect ratio. No frame colour,
+   so a render or diagram drawn on the page colour never shows letterbox bars. */
+.cs-page [data-cs="hero"] .media-frame, .cs-page [data-cs="hero"] .media-slot .media-frame { aspect-ratio: auto; height: auto; background: var(--clear); }
+.cs-page [data-cs="hero"] .media-frame img { width: 100%; height: auto; object-fit: contain; }
+.cs-page [data-cs="hero"] .diagram-figure .media-frame { width: min(100%, 480px); }
+
+/* T-130 review item 9: the rover Try it at phone widths. Start sits below the poster instead
+   of covering the scene, and the running map stacks under the 3D view with room to read. */
+@media (max-width: 680px) {
+  .interactive-demo .rover-demo:not([data-ready="true"]) { display: flex; flex-direction: column; }
+  .interactive-demo .rover-demo:not([data-ready="true"]) .rover-gate { position: static; order: 1; padding: var(--space-3) 0 0; }
+  .interactive-demo .rover-demo:not([data-ready="true"]) .rover-status { order: 2; }
+  .interactive-demo .rover-visuals[data-view="split"] .rover-estimate { position: static; width: auto; border: 0; border-top: 1px solid var(--line); background: var(--clear); }
+  .interactive-demo .rover-visuals[data-view="split"] .rover-map { height: 260px; }
+  .interactive-demo .rover-visuals[data-view="split"] .rover-estimate figcaption { font-size: 16px; padding: var(--space-2) var(--space-3) 0; }
+  .interactive-demo .rover-visuals[data-view="split"] .rover-estimate figcaption span { display: inline; }
 }

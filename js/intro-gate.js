@@ -12,5 +12,7 @@
     if (sessionStorage.getItem('vp-intro-v8')) return;
     sessionStorage.setItem('vp-intro-v8', '1');
     root.classList.add('intro-play');
+    // Hard fallback: the class never outlives 2 s, even if js/intro.js fails to load.
+    setTimeout(function () { root.classList.remove('intro-play'); }, 2000);
   } catch (error) { /* No storage: no intro. */ }
 }());

@@ -668,7 +668,7 @@ figcaption { color: var(--muted); font-size: 16px; line-height: 1.35; margin-top
    so a render or diagram drawn on the page colour never shows letterbox bars. */
 .cs-page [data-cs="hero"] .media-frame, .cs-page [data-cs="hero"] .media-slot .media-frame { aspect-ratio: auto; height: auto; background: var(--clear); }
 .cs-page [data-cs="hero"] .media-frame img { width: 100%; height: auto; object-fit: contain; }
-.cs-page [data-cs="hero"] .diagram-figure .media-frame { width: min(100%, 480px); }
+.cs-page [data-cs="hero"] .media-frame:has(> img.system-diagram) { width: min(100%, 480px); }
 
 /* T-130 review item 9: the rover Try it at phone widths. Start sits below the poster instead
    of covering the scene, and the running map stacks under the 3D view with room to read. */

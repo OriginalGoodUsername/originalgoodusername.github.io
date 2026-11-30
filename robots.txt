@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://originalgoodusername.github.io/sitemap.xml
+# Draft: page-level noindex; no public sitemap advertised.

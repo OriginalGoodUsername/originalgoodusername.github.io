@@ -1,7 +1,8 @@
 const phone = matchMedia('(max-width: 959px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let viewer, viewerPromise, noWebGL = false, active = null, disposed = false;
-let last = performance.now(), hoverTimer, frameRequest;
+let last = performance.now(), hoverTimer, frameRequest = null;
+const nearbyStages = new Set();
 const videos = new Map();
 const sections = [...document.querySelectorAll('.showreel')].map(root => ({
   root, selected: 0, paused: false,
@@ -75,14 +76,7 @@ function retainModels(state) {
 }
 function prefetch(state) {
   if (!allowed(state.item) || state.resting) return;
-  const models = retainModels(state);
-  if (models.length && !noWebGL) loadViewer().then(v => {
-    if (active !== state) return;
-    v.retain(models);
-    // On phones an explicit model button loads its model; photos stay light.
-    if (!phone.matches) for (const model of models) v.preload(model).catch(() => {});
-  }).catch(() => {});
-  else viewer?.retain([]);
+  if (phone.matches || document.hidden || visibleArea(state.frame) === 0) return;
   const next = slides(state.item)[state.index + 1];
   if (next?.kind === 'clip') videoFor(next);
 }
@@ -138,6 +132,7 @@ function controls(state) {
     pause.dataset.slug = state.item.slug;
     const group = make('div', 'reel-controls'), segments = make('div', 'reel-segments');
     group.dataset.hasModel = String(slides(state.item).some(s => s.kind === 'model'));
+    segments.setAttribute('role', 'group');
     segments.setAttribute('aria-label', state.item.title + ' views');
     slides(state.item).forEach((slide, index) => {
       const button = make('button', 'reel-segment', slide.title); button.type = 'button';
@@ -171,14 +166,16 @@ function details(section, item) {
   const links = make('div', 'text-links');
   for (const [name, href] of [['Read more', item.route], ...(item.demo ? [['Try it', item.route + '#try-it']] : []),
     ...item.slides.filter(s => s.external_url).map(s => ['Watch video', s.external_url])]) {
-    const a = make('a', '', name); a.href = href; a.setAttribute('aria-label', `${name}: ${item.title}`); links.append(a);
+    const a = make('a', '', name); a.href = href;
+    const context = name === 'Read more' ? ` about the ${item.title} build log` : `: ${item.title}`;
+    a.append(make('span', 'visually-hidden', context)); links.append(a);
   }
   holder.append(links);
 }
 function reset(state) {
   if (!state) return;
   state.token++;
-  if (!reduced.matches && !state.phone) {
+  if (!reduced.matches && !document.hidden && visibleArea(state.frame) > 0) {
     const still = viewer?.snapshot(); if (still) state.frame.append(still);
   }
   viewer?.hide();
@@ -221,6 +218,7 @@ async function show(state, index, { resting = false } = {}) {
     if (node.decode) await node.decode().catch(() => {});
     if (slide.wipe) { const wipe = image(slide, slide.wipe); wipe.className = 'reel-wipe'; state.frame.append(wipe); }
   } else if (slide.kind === 'model') {
+    if (phone.matches || document.hidden || visibleArea(state.frame) === 0) return;
     try {
       const v = await loadViewer();
       if (state !== active || token !== state.token) return;
@@ -268,19 +266,23 @@ function activate(section, index) {
   frame.dataset.slug = item.slug;
   if (!phone.matches) { frame.href = item.route; frame.setAttribute('aria-label', 'Read about ' + item.title); details(section, item); }
   viewer?.retain(retainModels(active));
-  const resting = phone.matches && !!item.completed;
-  show(active, resting ? firstPhoto(item) : 0, { resting });
+  const resting = phone.matches && !!item.completed, start = resting ? firstPhoto(item) : 0;
+  // Publish the new item's position now: the frame loop only runs while the stage is observed
+  // near the viewport, so the next tick can be late or, on phones, never come.
+  item.card.dataset.elapsed = String(slides(item).slice(0, start).reduce((sum, s) => sum + duration(s), 0));
+  show(active, start, { resting });
 }
 function visibleArea(node) {
   const r = node.getBoundingClientRect();
   return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
 }
 function visibility() {
-  if (disposed) return;
+  if (disposed || document.hidden || phone.matches) return;
   let best, area = 0;
-  for (const section of sections) for (const candidate of phone.matches ? section.items.map((item, index) => ({ node: item.frame, index })) : [{ node: section.stage, index: section.selected }]) {
-    const visible = visibleArea(candidate.node);
-    if (visible > area) { area = visible; best = { section, index: candidate.index }; }
+  for (const section of sections) {
+    if (!nearbyStages.has(section.desktop)) continue;
+    const visible = visibleArea(section.stage);
+    if (visible > area) { area = visible; best = { section, index: section.selected }; }
   }
   if (best && area > 40) activate(best.section, best.index);
   else if (active) { reset(active); active = null; }
@@ -291,7 +293,6 @@ function layout() {
     section.desktop.hidden = phone.matches;
     for (const item of section.items) {
       item.frame.innerHTML = item.initial;
-      if (phone.matches) controls({ section, item, index: 0, frame: item.frame, resting: item.completed });
     }
     if (!phone.matches) {
       const item = section.items[section.selected], slide = item.slides[0];
@@ -300,7 +301,7 @@ function layout() {
       caption(state, slide); details(section, item); controls(state);
     }
   }
-  visibility(); viewer?.resize();
+  schedule(); viewer?.resize();
 }
 for (const section of sections) {
   section.root.addEventListener('focusin', event => {
@@ -345,10 +346,32 @@ for (const frame of document.querySelectorAll('.showreel .reel-frame')) {
 }
 document.addEventListener('reel:model-interact', () => { if (active) stop(active.section); });
 document.addEventListener('reel:webgl-lost', () => { noWebGL = true; if (active) show(active, firstPhoto(active.item)); });
-document.addEventListener('visibilitychange', () => {
-  last = performance.now();
-  if (document.hidden) for (const video of videos.values()) video.pause();
-});
+const stageObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) nearbyStages.add(entry.target);
+    else nearbyStages.delete(entry.target);
+  }
+  schedule();
+}, { rootMargin: '200px' });
+for (const section of sections) stageObserver.observe(section.desktop);
+
+function schedule() {
+  if (phone.matches || document.hidden || disposed || !nearbyStages.size) {
+    if (frameRequest !== null) cancelAnimationFrame(frameRequest);
+    frameRequest = null;
+    if (active) {
+      active.item.card.dataset.running = 'false';
+      for (const video of videos.values()) video.pause();
+    }
+    return;
+  }
+  visibility();
+  if (frameRequest === null) {
+    last = performance.now();
+    frameRequest = requestAnimationFrame(tick);
+  }
+}
+document.addEventListener('visibilitychange', schedule);
 window.addEventListener('scroll', visibility, { passive: true });
 window.addEventListener('resize', () => { viewer?.resize(); visibility(); });
 phone.addEventListener('change', layout);
@@ -388,9 +411,9 @@ function tick(now) {
   }
   frameRequest = requestAnimationFrame(tick);
 }
-layout(); frameRequest = requestAnimationFrame(tick);
+layout();
 window.addEventListener('pagehide', () => {
-  disposed = true; cancelAnimationFrame(frameRequest); clearTimeout(hoverTimer); viewer?.dispose();
+  disposed = true; stageObserver.disconnect(); schedule(); clearTimeout(hoverTimer); viewer?.dispose();
   for (const video of videos.values()) { video.pause(); video.removeAttribute('src'); video.load(); }
 });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });

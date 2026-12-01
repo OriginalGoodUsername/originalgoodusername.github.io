@@ -1,24 +1,24 @@
-.exploded-view { margin-block: 36px 48px; }
-.exploded-view h2 { margin-bottom: 18px; }
-.exploded-stage { height: 400px; position: relative; overflow: hidden; background: var(--surface); isolation: isolate; }
+.exploded-view { margin-block: var(--space-6) var(--space-7); }
+.exploded-view h2 { margin-bottom: var(--space-4); }
+.exploded-stage { height: var(--exploded-height); position: relative; overflow: hidden; background: var(--surface); isolation: isolate; }
 .exploded-stage canvas, .exploded-poster { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .exploded-poster { object-fit: cover; }
 .exploded-stage canvas { touch-action: pan-y; }
-.exploded-stage canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
-.exploded-start { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2; white-space: nowrap; }
-.exploded-start, .exploded-reset { min-height: 44px; padding: 9px 18px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: inherit; cursor: pointer; }
-.exploded-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding-block: 12px; font-size: 16px; }
-.exploded-controls input { flex: 1; min-width: 140px; min-height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.exploded-controls input:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.exploded-stage canvas:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: calc(-1 * var(--space-1)); }
+.exploded-start { position: absolute; left: 50%; bottom: var(--space-5); transform: translateX(-50%); z-index: 2; white-space: nowrap; }
+.exploded-start, .exploded-reset { min-height: var(--target-size); padding: var(--space-2) var(--space-4); border: var(--hairline) solid var(--accent); background: var(--accent); color: var(--on-accent); font: inherit; cursor: pointer; }
+.exploded-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-5); padding-block: var(--space-3); font-size: var(--text-sm); }
+.exploded-controls input { flex: 1; min-width: 9em; min-height: var(--target-size); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.exploded-controls input:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--space-1); }
 .exploded-controls :disabled { cursor: default; }
 .exploded-controls input:disabled { opacity: .6; }
 .exploded-reset { background: var(--surface); color: var(--text); border-color: var(--line); }
 .exploded-reset:disabled { color: var(--muted); }
-.exploded-label { position: absolute; z-index: 2; max-width: calc(100% - 24px); left: 12px; bottom: 12px; padding: 6px 10px; font-size: 16px; color: var(--text); background: var(--page); border: 1px solid var(--line); pointer-events: none; }
-.exploded-status { color: var(--muted); font-size: 16px; }
+.exploded-label { position: absolute; z-index: 2; max-width: calc(100% - var(--space-5)); left: var(--space-3); bottom: var(--space-3); padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--text); background: var(--page); border: var(--hairline) solid var(--line); pointer-events: none; }
+.exploded-status { color: var(--muted); font-size: var(--text-sm); }
 @media (max-width: 680px) {
-  .exploded-stage { height: 340px; }
-  .exploded-controls { gap: 4px 12px; }
+  .exploded-stage { height: var(--exploded-height-phone); }
+  .exploded-controls { gap: var(--space-1) var(--space-3); }
   .exploded-controls label { width: 100%; }
-  .exploded-reset { padding-inline: 12px; }
+  .exploded-reset { padding-inline: var(--space-3); }
 }

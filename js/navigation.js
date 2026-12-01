@@ -5,9 +5,8 @@ if (header) {
   const phone = matchMedia('(max-width: 800px)');
   let open = false;
   function render() {
-    button.hidden = !phone.matches;
     button.setAttribute('aria-expanded', String(open));
-    navigation.hidden = phone.matches && !open;
+    navigation.classList.toggle('is-open', open);
   }
   button.addEventListener('click', () => { open = !open; render(); });
   header.addEventListener('keydown', event => {

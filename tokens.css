@@ -1,0 +1,95 @@
+/* Shared by the page shell, case studies and site-owned controls. */
+:root {
+  color-scheme: dark;
+  --page: #151b22;
+  --surface: #202a35;
+  --surface-2: #2a3644;
+  --text: #edf1f4;
+  --muted: #aab7c4;
+  --line: #435260;
+  --line-soft: #edf1f41a;
+  --accent: #ed8c7c;
+  --on-accent: #151b22;
+  --axis-m: #e57e70;
+  --axis-e: #6cbe91;
+  --axis-s: #80b4ee;
+  --on-axis: #151b22;
+  --clear: transparent;
+  --backdrop: #0b1015e6;
+  --reel-caption-bg: #151b22ed;
+  --sim-shadow: #0b101526;
+  --sim-sky: #253744;
+  --sim-ground: #394b58;
+  --pedal-silver: #c9c6bc;
+
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'Barlow', 'Helvetica Neue', sans-serif;
+  --text-sm: 16px;
+  --text-md: 18px;
+  --text-lg: 22px;
+  --text-xl: 28px;
+  --text-2xl: clamp(40px, 4.4vw, 64px);
+  --text-3xl: clamp(80px, 12.5vw, 180px);
+  /* "VRAJ PATEL" is about 3.9 em wide: this caps the phone name under 360 px so it never overflows. */
+  --text-3xl-phone-fit: calc((100vw - 2 * var(--gutter-phone)) / 4);
+  --text-print: 11pt;
+  --label-tracking: .06em;
+  --measure: 65ch;
+  --placeholder-title: clamp(56px, 7vw, 96px);
+  --summary-measure: 60ch;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --site-width: 1240px;
+  --case-width: 1040px;
+  --gutter-phone: 20px;
+  --hero-copy-min: 300px;
+  --hero-copy-max: 380px;
+  --resume-label-width: 10em;
+  --menu-width: 260px;
+  --dialog-width: 1120px;
+  --dialog-media-height: 760px;
+  --diagram-width: 480px;
+  --step-image-height: 480px;
+  --hero-max-height: 640px;
+  /* Stage dimensions are shared with the embedded controls and camera framing. */
+  --flight-home-height: 420px;
+  --flight-project-height: 560px;
+  --flight-home-phone: 300px;
+  --flight-project-phone: 360px;
+  --flight-active-phone: 520px;
+  --flight-controls-phone: 160px;
+  --rover-map-height: 260px;
+  --exploded-height: 400px;
+  --exploded-height-phone: 340px;
+  --reel-thumb-width: 80px;
+  --reel-thumb-height: calc(var(--reel-thumb-width) * 3 / 4);
+  --target-size: 44px;
+  --spec-label-width: 140px;
+  --spec-label-compact: 110px;
+  --radius-1: 3px;
+  --radius-2: 4px;
+  --hairline: 1px;
+  --rule-bold: 2px;
+  --focus-width: 3px;
+  --shadow-hover: inset 0 1px 0 0 #aab7c41a;
+  --shadow-flight: 0 var(--space-3) var(--space-5) var(--sim-shadow);
+
+  --dur-1: 150ms;
+  --dur-2: 280ms;
+  --dur-reel: 180ms;
+  --ease-std: cubic-bezier(.4, 0, .2, 1);
+  --ease-out: cubic-bezier(.2, .7, .1, 1);
+  --ease-draw: cubic-bezier(.65, 0, .35, 1);
+  --ease-reel: cubic-bezier(.22, 1, .36, 1);
+  --control-transition: background-color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std);
+}

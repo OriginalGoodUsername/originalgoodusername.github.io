@@ -3,8 +3,11 @@
 export const PARTS = Object.freeze({
   standardServo_m: [0.0407,0.0429,0.0197], // TowerPro MG996R nominal envelope.
   microServo_m: [0.023,0.029,0.0122], // TowerPro SG90 nominal envelope.
-  unoBoard_m: [0.0534,0.0016,0.0686], // Arduino Uno Rev3 maker dimensions.
-  driverBoard_m: [0.025,0.0016,0.062], // Photo estimate; unknown PCB revision.
+  // Boards as length, thickness, width.
+  unoBoard_m: [0.0686,0.0016,0.0534], // Arduino Uno Rev3 maker dimensions.
+  driverBoard_m: [0.062,0.0016,0.025], // PCA9685 16-channel servo board; clone revision unknown.
+  // Electronics plate and its 5 mm standoffs: tidy-layout estimates, not a measured part.
+  plate_m: [0.1456,0.003,0.0564], standoff_m: 0.005,
 });
 export const COLOURS = Object.freeze({
   purple: '#593b6e', black: '#0f0b08', blueServo: '#121a2e',

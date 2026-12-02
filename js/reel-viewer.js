@@ -101,7 +101,7 @@ function setup() {
   document.documentElement.dataset.reelContexts = '1';
 }
 
-function fitModel(config, sphere, frame) {
+function fitModel(config, sphere, frame, fitHeight = framing.height) {
   const target = new THREE.Vector3(...(config.target_m || sphere.center.toArray()));
   const azimuth = THREE.MathUtils.degToRad(config.azimuth_deg ?? 35);
   const elevationDeg = Math.max(5, (config.elevation_deg ?? 30) - framing.elevationReductionDeg);
@@ -132,10 +132,10 @@ function fitModel(config, sphere, frame) {
   // Start at the handoff camera, then fit the actual projected vertices. Keep
   // the azimuth and FOV, lower elevation slightly and never crop a wide model.
   let low = sphere.radius * 1.05, high = config.distance_m || sphere.radius * 3.5;
-  while (measure(high).height > framing.height || measure(high).width > framing.width) high *= 1.5;
+  while (measure(high).height > fitHeight || measure(high).width > framing.width) high *= 1.5;
   for (let i = 0; i < 24; i++) {
     const middle = (low + high) / 2, bounds = measure(middle);
-    if (bounds.height > framing.height || bounds.width > framing.width) low = middle;
+    if (bounds.height > fitHeight || bounds.width > framing.width) low = middle;
     else high = middle;
   }
   const bounds = measure(high);
@@ -144,11 +144,13 @@ function fitModel(config, sphere, frame) {
   controls.update();
   controls.saveState();
   frame.dataset.modelFraming = JSON.stringify({ ...bounds, distance_m: high, elevation_deg: elevationDeg,
-    source_elevation_deg: config.elevation_deg ?? 30, target_height: framing.height, ground: world.ground, exposure: renderer.toneMappingExposure });
+    source_elevation_deg: config.elevation_deg ?? 30, target_height: fitHeight, ground: world.ground, exposure: renderer.toneMappingExposure });
   return high;
 }
 
-export async function show(slide, frame) {
+// `fitHeight` lets a project page hero fill more of its 4:3 stage than the homepage reel, whose
+// framing is tuned for its wide stage (REVIEW_V10 #16: the tall, narrow hand model looked small).
+export async function show(slide, frame, { fitHeight } = {}) {
   const token = ++generation;
   setup();
   const gltf = await preload(slide);
@@ -160,7 +162,7 @@ export async function show(slide, frame) {
   const box = new THREE.Box3().setFromObject(model);
   const sphere = box.getBoundingSphere(new THREE.Sphere());
   const config = slide.camera || {};
-  const distance = fitModel(config, sphere, frame);
+  const distance = fitModel(config, sphere, frame, fitHeight ?? framing.height);
   if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); }
   floor = new THREE.Mesh(new THREE.PlaneGeometry(distance * 80, distance * 80),
     new THREE.MeshLambertMaterial({ color: 0xffffff, map: grid }));

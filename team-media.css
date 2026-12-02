@@ -53,3 +53,100 @@
   .compare-labels strong { display: block; }
   .spin-start { bottom: var(--space-3); }
 }
+
+/* v10 (T-172): chapter-level interactions take their heading from the chapter. */
+.team-chapter .team-interaction { margin: 0; }
+.interaction-heading-compact { margin-bottom: var(--space-3); }
+
+/* v10 Design Team pages: title and summary, one hero visual, quick facts, then chapters that each
+   pair their prose with at most one visual, a gallery and links. */
+.team-page .team-head { padding-bottom: var(--space-5); }
+.team-full-name { color: var(--muted); font-size: var(--text-md); line-height: 1.35; margin: var(--space-3) 0 var(--space-4); }
+.team-page .team-head .cs-summary { margin-bottom: 0; }
+.team-page .team-hero { margin: 0 0 var(--space-7); }
+.team-page .team-hero .card-placeholder { aspect-ratio: 21 / 9; }
+.team-page .team-hero[style*="--hero-cap"] .media-slot { max-width: var(--hero-cap); margin-inline: auto; }
+.team-hero-compare .team-interaction { margin: 0; }
+.team-hero-compare figure { max-width: calc(var(--hero-max-height) * 4 / 3); }
+.team-hero-compare .compare-stage { aspect-ratio: 4 / 3; }
+.team-hero-compare figcaption { color: var(--muted); font-size: var(--text-sm); }
+.team-story > .cs-body { display: grid; }
+.team-chapter { display: grid; gap: var(--space-5); padding-top: var(--space-7); margin-top: var(--space-7); border-top: var(--hairline) solid var(--line); }
+.team-chapter:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+.team-chapter h3 { font-size: var(--text-lg); font-weight: 600; line-height: 1.25; margin: 0 0 var(--space-3); }
+.team-chapter-copy { min-width: 0; }
+.team-chapter-copy .prose { max-width: var(--measure); }
+.team-chapter-copy .prose p + p { margin-top: var(--space-3); }
+.team-chapter-visual { min-width: 0; }
+.team-chapter-visual .project-figure { margin: 0; }
+.team-page .team-chapter-visual .media-frame {
+  width: min(100%, calc(var(--step-image-height) * var(--image-ratio)));
+  aspect-ratio: var(--image-ratio);
+  border-radius: var(--radius-2);
+  background: var(--clear);
+}
+.team-page .team-chapter-visual .media-frame img { width: 100%; height: 100%; object-fit: contain; }
+.team-chapter-visual video { border-radius: var(--radius-2); }
+.team-chapter-visual figcaption { color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-3); }
+@media (min-width: 960px) {
+  .team-chapter-pair { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-7); align-items: start; }
+  .team-chapter-interactive { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+}
+
+/* v10 homepage Design Teams: the list on the left, one stage on the right (Projects is the
+   reverse). Phones get one card per team: visual, name and role, then a line and a link. */
+.teams-layout { display: grid; gap: var(--space-7); }
+.team-item { --lead: var(--axis-m); display: grid; gap: var(--space-3); min-width: 0; }
+.team-frame { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface); border-radius: var(--radius-2); }
+.team-frame .team-stage-image { width: 100%; height: 100%; object-fit: cover; }
+.team-frame .reel-kind { position: absolute; inset: var(--space-2) auto auto var(--space-2); padding: var(--space-1) var(--space-2); font-size: var(--text-sm); }
+.team-frame .card-placeholder { width: 100%; height: 100%; aspect-ratio: auto; }
+.team-visual-tile .team-frame { aspect-ratio: 3 / 1; }
+.team-visual-tile .ph-sub { padding-inline: var(--space-4); }
+.team-compare .compare-stage { aspect-ratio: 4 / 3; border-radius: var(--radius-2); }
+.team-compare .compare-labels { margin-top: var(--space-2); }
+.team-caption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; margin: var(--space-2) 0 0; }
+.team-row { display: block; color: var(--text); text-decoration: none; }
+.team-row:hover .team-row-title { color: var(--accent); }
+.team-thumb { display: none; }
+.team-row-copy { display: grid; gap: var(--space-1); }
+.team-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.team-row-title { font-size: var(--text-xl); font-weight: 600; line-height: 1.1; }
+.team-row-head .disciplines { margin: 0; gap: var(--space-1); }
+.team-row-head .disciplines > span { font-size: var(--text-sm); }
+.team-row-name, .team-row-role { font-size: var(--text-sm); line-height: 1.35; }
+.team-row-name { color: var(--muted); }
+.team-detail p { font-size: var(--text-md); line-height: 1.45; max-width: var(--summary-measure); margin: 0; }
+.team-detail .text-links { margin-top: var(--space-2); font-size: var(--text-sm); }
+@media (max-width: 959px) {
+  .team-item { padding-bottom: var(--space-6); border-bottom: var(--hairline) solid var(--line); }
+  .team-row { margin-top: var(--space-2); }
+  .team-visual-tile .ph-sub { display: none; }
+  .team-item:last-child { padding-bottom: 0; border-bottom: 0; }
+  .team-detail p { font-size: var(--text-sm); }
+}
+@media (min-width: 960px) {
+  .teams-layout { grid-template-columns: minmax(0, 480fr) minmax(0, 720fr); grid-template-rows: repeat(4, auto) 1fr auto; column-gap: var(--space-7); row-gap: 0; align-items: start; }
+  .team-item { display: contents; }
+  .team-item > .team-visual { grid-column: 2; grid-row: 1 / 6; }
+  .team-item > .team-detail { grid-column: 2; grid-row: 6; padding-top: var(--space-4); }
+  .team-item:not(.is-active) > :is(.team-visual, .team-detail) { display: none; }
+  .team-item:nth-child(1) > .team-row { grid-row: 1; }
+  .team-item:nth-child(2) > .team-row { grid-row: 2; }
+  .team-item:nth-child(3) > .team-row { grid-row: 3; }
+  .team-item:nth-child(4) > .team-row { grid-row: 4; }
+  .team-row { grid-column: 1; display: grid; grid-template-columns: var(--reel-thumb-width) minmax(0, 1fr); gap: var(--space-4); align-items: center;
+    padding: var(--space-4); border-top: var(--hairline) solid var(--line); border-left: var(--focus-width) solid var(--clear); }
+  .team-item:nth-child(4) > .team-row { border-bottom: var(--hairline) solid var(--line); }
+  .team-item.is-active > .team-row { background: var(--surface); border-left-color: var(--lead); }
+  .team-thumb { display: grid; place-items: center; width: var(--reel-thumb-width); height: var(--reel-thumb-height); overflow: hidden; background: var(--page); border: var(--hairline) solid var(--line-soft); border-radius: var(--radius-1); }
+  .team-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .team-thumb-mark { font: 700 var(--text-md) / 1 var(--font-display); color: var(--muted); }
+  .team-row-title { font-size: var(--text-lg); }
+  .team-visual-tile .team-frame { aspect-ratio: 4 / 3; }
+  .team-visual-tile .ph-mark { font-size: var(--placeholder-title); }
+  .team-visual-compare .compare-labels { font-size: var(--text-md); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-row { transition: background-color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std); }
+}

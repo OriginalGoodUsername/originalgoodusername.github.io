@@ -77,8 +77,11 @@ function retainModels(state) {
 function prefetch(state) {
   if (!allowed(state.item) || state.resting) return;
   if (phone.matches || document.hidden || visibleArea(state.frame) === 0) return;
-  const next = slides(state.item)[state.index + 1];
-  if (next?.kind === 'clip') videoFor(next);
+  const following = state.section.items[(state.section.selected + 1) % state.section.items.length];
+  const next = slides(state.item)[state.index + 1] || (state.section.items.length > 1 ? slides(following)[0] : null);
+  if (next?.kind === 'clip' && slides(state.item)[state.index + 1] === next) videoFor(next);
+  // Parse the next GLB during this slide, so the model is ready when its caption appears.
+  if (next?.kind === 'model') loadViewer().then(v => { v.retain(retainModels(state)); return v.preload(next); }).catch(() => {});
 }
 function videoFor(slide) {
   if (!videos.has(slide.source)) {
@@ -104,35 +107,41 @@ function playVideo(video) {
 }
 function controls(state) {
   const root = scope(state), holder = root.querySelector(phone.matches ? '.reel-card-controls' : '.reel-stage-controls');
-  const transport = root.querySelector(phone.matches ? '.reel-card-transport' : '.reel-stage-transport');
-  // Keep the same buttons as slides advance, including the focused Play button.
+  // One row under the stage: Pause, then the view chips, then the rotate buttons. The row and
+  // the Pause button are built once and kept as items and slides advance, so a focused Play
+  // button keeps focus; only the chips are rebuilt for a new item.
+  let group = holder.querySelector('.reel-controls');
+  if (!group) {
+    group = make('div', 'reel-controls');
+    const pause = make('button', 'reel-pause'); pause.type = 'button';
+    let pointerAction;
+    pause.addEventListener('pointerdown', () => { pointerAction = pause.textContent; });
+    pause.addEventListener('click', event => {
+      const action = event.detail && pointerAction ? pointerAction : pause.textContent; pointerAction = null;
+      const item = state.section.items.find(i => i.slug === pause.dataset.slug);
+      activate(state.section, state.section.items.indexOf(item));
+      if (action === 'Pause') { stop(state.section); return; }
+      reveal(active);
+      item.unlocked = true; state.section.paused = false; active.explicitPlay = true;
+      const video = active.frame.querySelector('video');
+      if (video) { delete video.dataset.manual; delete video.dataset.playBlocked; }
+      if (active.resting) { item.completed = false; show(active, 0); }
+      else if (active.gated) show(active, active.index);
+      updatePause(state.section); prefetch(active);
+    });
+    const orbit = make('div', 'reel-orbit');
+    for (const [name, action] of [['Rotate left', () => viewer?.rotate(-1)], ['Rotate right', () => viewer?.rotate(1)], ['Reset view', () => viewer?.resetView()]]) {
+      const button = make('button', '', name); button.type = 'button';
+      button.addEventListener('click', () => { stop(state.section); action(); }); orbit.append(button);
+    }
+    const segments = make('div', 'reel-segments'); segments.setAttribute('role', 'group');
+    group.append(pause, segments, orbit); holder.replaceChildren(group);
+  }
+  group.querySelector('.reel-pause').dataset.slug = state.item.slug;
   if (holder.dataset.slug !== state.item.slug || holder.dataset.fallback !== String(noWebGL)) {
     holder.dataset.slug = state.item.slug; holder.dataset.fallback = String(noWebGL);
-    holder.replaceChildren();
-    let pause = transport.querySelector('.reel-pause');
-    if (!pause) {
-      pause = make('button', 'reel-pause'); pause.type = 'button';
-      let pointerAction;
-      pause.addEventListener('pointerdown', () => { pointerAction = pause.textContent; });
-      pause.addEventListener('click', event => {
-        const action = event.detail && pointerAction ? pointerAction : pause.textContent; pointerAction = null;
-        const item = state.section.items.find(i => i.slug === pause.dataset.slug);
-        activate(state.section, state.section.items.indexOf(item));
-        if (action === 'Pause') { stop(state.section); return; }
-        reveal(active);
-        item.unlocked = true; state.section.paused = false; active.explicitPlay = true;
-        const video = active.frame.querySelector('video');
-        if (video) { delete video.dataset.manual; delete video.dataset.playBlocked; }
-        if (active.resting) { item.completed = false; show(active, 0); }
-        else if (active.gated) show(active, active.index);
-        updatePause(state.section); prefetch(active);
-      });
-      transport.append(pause);
-    }
-    pause.dataset.slug = state.item.slug;
-    const group = make('div', 'reel-controls'), segments = make('div', 'reel-segments');
+    const segments = group.querySelector('.reel-segments'); segments.replaceChildren();
     group.dataset.hasModel = String(slides(state.item).some(s => s.kind === 'model'));
-    segments.setAttribute('role', 'group');
     segments.setAttribute('aria-label', state.item.title + ' views');
     slides(state.item).forEach((slide, index) => {
       const button = make('button', 'reel-segment', slide.title); button.type = 'button';
@@ -149,13 +158,6 @@ function controls(state) {
       });
       segments.append(button);
     });
-    group.append(segments);
-    const orbit = make('div', 'reel-orbit');
-    for (const [name, action] of [['Rotate left', () => viewer?.rotate(-1)], ['Rotate right', () => viewer?.rotate(1)], ['Reset view', () => viewer?.resetView()]]) {
-      const button = make('button', '', name); button.type = 'button';
-      button.addEventListener('click', () => { stop(state.section); action(); }); orbit.append(button);
-    }
-    group.append(orbit); holder.append(group);
   }
   holder.querySelectorAll('.reel-segment').forEach((b, i) => b.setAttribute('aria-pressed', String(i === state.index)));
   holder.querySelector('.reel-orbit').hidden = slides(state.item)[state.index].kind !== 'model';
@@ -163,6 +165,7 @@ function controls(state) {
 }
 function details(section, item) {
   const holder = section.root.querySelector('.reel-stage-details'); holder.replaceChildren(make('h3', '', item.title));
+  holder.dataset.slug = item.slug;
   const links = make('div', 'text-links');
   for (const [name, href] of [['Read more', item.route], ...(item.demo ? [['Try it', item.route + '#try-it']] : []),
     ...item.slides.filter(s => s.external_url).map(s => ['Watch video', s.external_url])]) {
@@ -171,6 +174,12 @@ function details(section, item) {
     a.append(make('span', 'visually-hidden', context)); links.append(a);
   }
   holder.append(links);
+}
+function present(state, slide) {
+  controls(state); caption(state, slide);
+  if (state.phone) return;
+  state.frame.href = state.item.route; state.frame.setAttribute('aria-label', 'Read about ' + state.item.title);
+  if (state.section.root.querySelector('.reel-stage-details').dataset.slug !== state.item.slug) details(state.section, state.item);
 }
 function reset(state) {
   if (!state) return;
@@ -207,13 +216,11 @@ async function show(state, index, { resting = false } = {}) {
   state.item.card.dataset.playing = slide.kind;
   state.frame.querySelectorAll('.reel-outgoing,.reel-wipe,.reel-kind').forEach(n => n.remove());
   const previous = [...state.frame.children];
-  let node;
-  controls(state); caption(state, slide);
+  let node, shown = slide;
   if (slide.kind === 'photo') {
     state.gated = !allowed(state.item) && !!state.item.thumb;
-    const displayed = state.gated ? thumbnailSlide(state.item, slide) : slide;
-    caption(state, displayed);
-    node = image(displayed, state.gated ? state.item.thumb : slide.source);
+    shown = state.gated ? thumbnailSlide(state.item, slide) : slide;
+    node = image(shown, state.gated ? state.item.thumb : slide.source);
     state.frame.prepend(node);
     if (node.decode) await node.decode().catch(() => {});
     if (slide.wipe) { const wipe = image(slide, slide.wipe); wipe.className = 'reel-wipe'; state.frame.append(wipe); }
@@ -236,16 +243,18 @@ async function show(state, index, { resting = false } = {}) {
   } else if (!allowed(state.item)) {
     node = image(slide, slide.poster); state.frame.prepend(node); state.gated = true;
   } else {
-    node = videoFor(slide); node.currentTime = 0; node.controls = true;
+    node = videoFor(slide); node.currentTime = 0; node.controls = !!node.dataset.playBlocked;
     node.classList.remove('reel-outgoing'); state.frame.prepend(node);
   }
   if (state !== active || token !== state.token) return;
+  // The caption, chips and title change with the picture, not before it (REVIEW_V10 #1).
+  present(state, shown);
   if (node && !reduced.matches) {
     node.classList.remove('reel-incoming'); void node.offsetWidth; node.classList.add('reel-incoming');
   }
   for (const old of previous) if (old !== node) {
     old.classList.add('reel-outgoing');
-    setTimeout(() => { if (old.classList.contains('reel-outgoing')) old.remove(); }, reduced.matches ? 0 : 180);
+    setTimeout(() => { if (old.classList.contains('reel-outgoing')) old.remove(); }, reduced.matches ? 0 : 360);
   }
   state.ready = true; prefetch(state);
   document.dispatchEvent(new CustomEvent('reel:slide', { detail: { section: state.section.root.id, slug: state.item.slug, index, kind: slide.kind, duration: duration(slide), at: performance.now() } }));
@@ -262,9 +271,8 @@ function activate(section, index) {
     i.card.querySelector('.reel-preview-button').setAttribute('aria-pressed', String(selected));
   }
   const frame = phone.matches ? item.frame : section.stage;
-  active = { section, item, frame, index: 0, token: 0, elapsed: 0, ready: false, phone: phone.matches, hover: false };
+  active = { section, item, frame, index: 0, token: 0, elapsed: 0, ready: false, phone: phone.matches };
   frame.dataset.slug = item.slug;
-  if (!phone.matches) { frame.href = item.route; frame.setAttribute('aria-label', 'Read about ' + item.title); details(section, item); }
   viewer?.retain(retainModels(active));
   const resting = phone.matches && !!item.completed, start = resting ? firstPhoto(item) : 0;
   // Publish the new item's position now: the frame loop only runs while the stage is observed
@@ -331,8 +339,6 @@ for (const section of sections) {
 }
 for (const frame of document.querySelectorAll('.showreel .reel-frame')) {
   let down;
-  frame.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && active?.frame === frame) active.hover = true; });
-  frame.addEventListener('pointerleave', () => { if (active?.frame === frame) active.hover = false; });
   frame.addEventListener('pointerdown', event => {
     down = [event.clientX, event.clientY];
     if (event.target.closest('canvas,video') && active) {
@@ -380,11 +386,12 @@ reduced.addEventListener('change', () => {
   if (active) show(active, firstPhoto(active.item));
 });
 function tick(now) {
-  const dt = Math.min((now - last) / 1000, .1); last = now;
+  // A slow frame counts as up to 0.25 s, so slides keep their length on slow devices (#2f).
+  const dt = Math.min((now - last) / 1000, .25); last = now;
   if (active) {
     const list = slides(active.item), slide = list[active.index];
     const enoughVisible = visibleArea(active.frame) >= Math.min(innerHeight, active.frame.clientHeight) * .55;
-    const playing = allowed(active.item) && !held(active) && !document.hidden && !active.hover && enoughVisible && !viewer?.isDragging();
+    const playing = allowed(active.item) && !held(active) && !document.hidden && enoughVisible && !viewer?.isDragging();
     active.item.card.dataset.running = String(playing);
     const video = active.frame.querySelector('video:not(.reel-outgoing)');
     if (active.ready && playing) active.elapsed = slide.kind === 'clip' ? video?.currentTime || 0 : active.elapsed + dt;

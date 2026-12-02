@@ -494,8 +494,9 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
 .section-head .section-title { margin: 0; }
 .section-dek { color: var(--muted); font-size: var(--text-md); max-width: 46ch; }
 
-/* Case studies share a left edge with the site header and breadcrumb. */
-.cs-page, .cs-page + .project-pagination { max-width: var(--case-width); }
+/* Case studies share both edges with the site header and footer (REVIEW_V10 #28): the article
+   uses the full site column, and text keeps its own --measure. */
+.cs-page, .cs-page + .project-pagination { max-width: none; }
 .cs-page .cs-head { max-width: none; padding: var(--space-2) 0 var(--space-5); }
 .inner-page .cs-head h1.section-title {
   font-size: var(--text-2xl);
@@ -506,7 +507,7 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
 .cs-page [data-cs="hero"] { max-width: none; margin: 0 0 var(--space-5); }
 .cs-summary { font-size: var(--text-lg); line-height: 1.45; max-width: var(--summary-measure); margin-bottom: var(--space-6); }
 .cs-specs { border-top: var(--hairline) solid var(--line); }
-.cs-spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); }
+.cs-spec-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-7); }
 .cs-spec-grid > div {
   display: grid;
   grid-template-columns: var(--spec-label-width) minmax(0, 1fr);
@@ -556,6 +557,10 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
 }
 .cs-gallery .media-frame img { object-fit: cover; }
 .cs-gallery .media-frame img:is(.static-image, .contain, .system-diagram), .cs-gallery .contain .media-frame img { object-fit: contain; background: var(--surface); }
+/* REVIEW_V10 #30: a full-frame (portrait or odd-aspect) photo keeps its own shape, no taller than
+   a 4:3 tile, so it never sits in a frame with bars. */
+.cs-gallery .project-figure.contain { container-type: inline-size; }
+.cs-page .cs-gallery .contain .media-frame { aspect-ratio: var(--image-ratio, 4 / 3); width: min(100%, calc(75cqi * var(--image-ratio, 4 / 3))); margin-inline: auto; }
 
 .cs-links ul, ul.cs-links { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
 .cs-links li { border-top: var(--hairline) solid var(--line); }
@@ -588,27 +593,16 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
 }
 @media (max-width: 959px) { .cs-gallery .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .cs-gallery .gallery { grid-template-columns: minmax(0, 1fr); } }
+/* REVIEW_V10 #21: a step's set of plots reads as one gallery-style row under its paragraph. */
+.cs-step-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; margin-top: var(--space-4); }
+.cs-step-grid .project-figure { margin: 0; min-width: 0; }
+.cs-page .cs-step-row .media-frame { width: 100%; }
+@media (max-width: 959px) { .cs-step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .cs-step-grid { grid-template-columns: minmax(0, 1fr); } }
 
-.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
-@media (max-width: 1100px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .team-grid { grid-template-columns: 1fr; gap: var(--space-4); } }
-
+/* v10 (T-172): the Design Teams section and team pages are styled in team-media.css. */
 .card-frame .reel-kind { position: absolute; inset: var(--space-2) auto auto var(--space-2); background: var(--page); }
-.team-card[data-team="ftc"] .card-media { object-fit: contain; }
-.team-card[data-team="qset"] .card-media, .cs-page [data-media-slot="qset-chassis"] img {
-  border: var(--hairline) solid var(--line-soft); border-radius: var(--radius-2);
-}
 @media (min-width: 960px) { .home-section { padding-top: var(--space-9); } }
-@media (max-width: 480px) {
-  .team-grid { gap: var(--space-3); }
-  .team-card { display: grid; grid-template-columns: calc(2 * var(--space-8)) minmax(0, 1fr); }
-  .team-card .card-frame { min-width: 0; overflow: hidden; }
-  .team-card .card-media, .team-card .card-placeholder { width: 100%; height: 100%; }
-  .team-card .card-placeholder .ph-mark { font-size: var(--text-xl); }
-  .team-card .ph-sub { display: none; }
-  .team-card .card-body { padding: var(--space-3) var(--space-4); }
-  .team-card .card-title { font-size: var(--space-5); }
-}
 .cs-page [data-cs="hero"] video { aspect-ratio: var(--slot-ratio, 16 / 9); }
 
 /* T-130 review item 5: the hero figure takes its media's own aspect ratio. No frame colour,
@@ -630,6 +624,49 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
   .interactive-demo .rover-visuals[data-view="split"] .rover-estimate figcaption span { display: inline; }
 }
 
+/* v10 (T-170): project pages open with the title and subtitle, the rotating 3D model beside a
+   photo, then the simulation and the write-up. Team pages keep the v9 hero rules above. */
+.cs-page .cs-head .cs-summary { margin: var(--space-4) 0 0; }
+.cs-page .cs-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; margin: 0 0 var(--space-5); }
+.cs-page .cs-hero-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cs-model { margin: 0; min-width: 0; }
+.cs-model-stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-2); background: var(--surface); }
+.cs-model-stage > img, .cs-model-stage > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.cs-model-stage > canvas { cursor: grab; touch-action: pan-y; }
+.cs-model-stage > canvas:active { cursor: grabbing; }
+.cs-model[data-state="ready"] .cs-model-still { visibility: hidden; }
+.cs-model-start {
+  position: absolute; top: var(--space-3); right: var(--space-3); min-height: var(--target-size);
+  padding: var(--space-2) var(--space-4); font: inherit; font-size: var(--text-sm); color: var(--text);
+  background: var(--page); border: var(--hairline) solid var(--line); border-radius: var(--radius-2); cursor: pointer;
+  transition: var(--control-transition);
+}
+.cs-model-start:hover { border-color: var(--accent); }
+.cs-model-status { margin-top: var(--space-3); color: var(--muted); font-size: var(--text-sm); }
+/* Model, photo and slot captions share one baseline. */
+.cs-page .cs-hero figcaption { margin-top: var(--space-3); line-height: 1.35; }
+.cs-model-status:empty { display: none; }
+.cs-page .cs-hero .project-lead { min-width: 0; max-width: none; margin: 0; }
+.cs-page .cs-hero .project-lead .project-figure { max-width: none; margin: 0; }
+.cs-page .cs-hero .project-lead .media-frame { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-2); background: var(--surface); }
+.cs-page .cs-hero .project-lead .media-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.cs-page .cs-hero .project-lead .media-frame img.system-diagram { object-fit: contain; }
+.cs-page .cs-hero .project-lead .media-frame:has(> img.system-diagram) { width: 100%; }
+.cs-page .cs-hero .project-lead .slot-frame { aspect-ratio: 4 / 3; }
+.cs-try + .cs-specs { margin-top: var(--space-9); }
+.cs-overview-pair { margin-bottom: var(--space-7); }
+/* Supporting videos lower on the page: one labelled clip per song, sound on, never autoplayed. */
+.slot-segments { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.slot-segments li { min-width: 0; }
+.segment-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--text-md); }
+.segment-title span { color: var(--muted); font-size: var(--text-sm); }
+.slot-segments video { width: 100%; height: auto; border-radius: var(--radius-2); }
+@media (max-width: 959px) { .slot-segments { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) {
+  .cs-page .cs-hero-pair { grid-template-columns: minmax(0, 1fr); }
+  .cs-try + .cs-specs { margin-top: var(--space-7); }
+}
+
 /* CSS reserves the final header height before the navigation module runs. */
 .nav-toggle { display: none; }
 @media (max-width: 800px) {
@@ -637,7 +674,7 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
   .js #main-navigation:not(.is-open) { display: none; }
 }
 
-/* The name and project links are readable throughout the three-stroke signature. */
+/* Draw the signature; the name rises in its reserved space as the last two strokes finish, then the copy settles. */
 @keyframes v9-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -648,6 +685,78 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
 }
 .intro-play .wordmark-mark .e { animation-delay: 140ms; }
 .intro-play .wordmark-mark .s { animation-delay: 280ms; }
+@keyframes name-rise {
+  from { opacity: 0; transform: translateY(12%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes copy-settle {
+  from { opacity: 0; transform: translateY(var(--space-1)); }
+  to { opacity: 1; transform: none; }
+}
+/* REVIEW_V10 #15: logo and name are one moment. The mark draws large at the top left, just
+   above where the name rises, then settles into the header; the copy and the sim follow. */
+@keyframes mark-settle {
+  from { transform: scale(var(--intro-mark-scale)); }
+  to { transform: none; }
+}
+:root { --intro-mark-scale: 2; }
+.intro-play .wordmark-mark { transform-origin: 0 0; animation: mark-settle 320ms var(--ease-out) 640ms both; }
+.intro-play .wordmark > span { animation: copy-settle 320ms var(--ease-out) 700ms both; }
+.intro-play .hero-name { animation: name-rise 560ms var(--ease-out) 420ms both; }
+.intro-play .hero-copy { animation: copy-settle 320ms var(--ease-out) 700ms both; }
+.intro-play .hero-sim { animation: copy-settle 320ms var(--ease-out) 760ms both; }
+.intro-play .hero-more { animation: copy-settle 320ms var(--ease-out) 760ms both; }
+@media (max-width: 680px) {
+  :root { --intro-mark-scale: 1.4; }
+}
 @media (prefers-reduced-motion: reduce) {
   .intro-play .wordmark-mark path { animation: none; stroke-dasharray: none; }
+  .intro-play .hero-name, .intro-play .hero-copy, .intro-play .hero-sim, .intro-play .hero-more, .intro-play .wordmark-mark, .intro-play .wordmark > span { animation: none; }
 }
+
+/* v10 A (T-169): the longer first-person intro beside the flight sim, the About photo strip,
+   one row per email address and the USB resume's sub-lines. */
+.hero-copy .hero-intro p + p { margin-top: var(--space-4); }
+@media (min-width: 1101px) {
+  .hero { grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); }
+  .hero-copy .hero-intro { font-size: var(--text-md); line-height: 1.55; max-width: none; }
+}
+@media (max-width: 1100px) and (min-width: 681px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hero-copy .hero-intro { font-size: var(--text-md); line-height: 1.5; max-width: none; }
+}
+@media (max-width: 680px) {
+  .hero-copy .hero-intro { font-size: var(--text-sm); line-height: 1.5; }
+  .hero-copy .hero-intro p + p { margin-top: var(--space-3); }
+}
+
+.about-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-5); }
+.about-strip figcaption { margin-top: var(--space-2); }
+.about-strip-caption { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-sm); }
+/* REVIEW_V10 #25: the About photos fill their frames, with no band at the sides. */
+.about-photos .media-slot .media-frame img { object-fit: cover; }
+/* REVIEW_V10 #29 (Vraj, 2 Dec 2026): on phones the second paragraph (the FTC founder line) moves
+   below the flight sim, so the visual lands in the first screen. The build repeats it in
+   .hero-more after the sim; exactly one copy shows at each width. */
+.hero-more { display: none; }
+@media (max-width: 680px) {
+  .hero-copy .hero-intro p + p { display: none; }
+  .hero-more { display: block; margin-top: var(--space-4); font-size: var(--text-sm); line-height: 1.5; }
+  .hero-more p + p { margin-top: var(--space-3); }
+}
+.about-pending { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--space-4); margin-top: var(--space-7); max-width: var(--case-width); }
+.email-copy > a { display: inline-flex; align-items: center; min-height: var(--target-size); }
+.email-copy + .email-copy { margin-top: var(--space-2); }
+.email-copy [data-copy-status] { min-height: 0; }
+@media (min-width: 681px) {
+  .email-copy .contact-email { min-width: 12em; }
+}
+@media (max-width: 680px) {
+  .about-photos { display: contents; }
+  .about-strip, .about-strip-caption { order: 1; margin-top: 0; }
+  .about-strip-caption { margin-top: calc(-1 * var(--space-2)); }
+}
+
+.resume-entry .entry-heading p { margin: 0; }
+.resume-entry .entry-sub { margin-bottom: var(--space-3); }
+.resume-others { margin-top: var(--space-5); }

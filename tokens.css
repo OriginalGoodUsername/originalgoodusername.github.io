@@ -85,7 +85,7 @@
 
   --dur-1: 150ms;
   --dur-2: 280ms;
-  --dur-reel: 180ms;
+  --dur-reel: 360ms;
   --ease-std: cubic-bezier(.4, 0, .2, 1);
   --ease-out: cubic-bezier(.2, .7, .1, 1);
   --ease-draw: cubic-bezier(.65, 0, .35, 1);

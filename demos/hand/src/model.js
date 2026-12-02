@@ -14,6 +14,7 @@ export function createHand() {
   const orange=material('orange_lead',C.orange,.7),red=material('red_lead',C.red,.7);
   const brown=material('brown_lead',C.brown,.7),cord=material('tendon',C.tendon,.8);
   const pale=material('connector','#a19c8e',.65),gold=material('header_brass','#b39a5b',.35,1);
+  const blueLead=material('blue_lead','#2f62b5',.6),yellow=material('yellow_XT60','#d9a822',.5);
   function group(parent,name,at=[0,0,0],moving=false) {
     const n=new THREE.Group();n.name=name;n.position.fromArray(at);n.userData.articulated=moving;parent.add(n);return n;
   }
@@ -51,8 +52,8 @@ export function createHand() {
     const n=mesh(parent,new THREE.CircleGeometry(r,sides),mat,at);
     if(axis==='y')n.rotation.x=-Math.PI/2;if(axis==='x')n.rotation.y=Math.PI/2;return n;
   }
-  function bundle(parent,points) {
-    [brown,red,orange].forEach((mat,i)=>wire(parent,points.map(p=>[p[0]+(i-1)*.0015,p[1],p[2]]),mat,.00065));
+  function bundle(parent,points,steps=12) {
+    [brown,red,orange].forEach((mat,i)=>wire(parent,points.map(p=>[p[0]+(i-1)*.0015,p[1],p[2]]),mat,.00065,steps));
   }
   // Hollow tapered shell, open at the front, with a real lower cable outlet.
   function shell(profile,start,end) {
@@ -145,38 +146,81 @@ export function createHand() {
       parent=joint;
     });fingerJoints.push(joints);
   }
-  bundle(root,[[-.015,.115,.018],[-.024,.092,.024],[-.022,.052,.026],[-.008,.014,.024]]);
-  bundle(root,[[.018,.070,.021],[.026,.053,.025],[.021,.025,.027],[.007,.010,.028]]);
-  bundle(root,[[-.015,.010,.028],[-.024,.005,.047],[.012,.003,.049],[.047,.009,.036],[.072,.016,.018]]);
-  box(root,[.007,.004,.009],[.035,.008,.042],pale);
-  // Board/pack placement is compressed to keep the hand dominant in the demo.
-  const electronics=group(root,'bench_electronics',[.063,.004,0]);
-  box(electronics,[.065,.004,.096],[0,0,0],black,.001);
-  box(electronics,PARTS.unoBoard_m,[0,.004,-.008],pcb,.0004);
-  box(electronics,[.011,.004,.031],[0,.007,-.003],black,.0004);
-  box(electronics,[.012,.011,.014],[-.013,.011,-.036],metal,.0005);
-  box(electronics,[.011,.010,.012],[.017,.010,-.035],black,.0004);
-  for(const x of [-.022,.022]) {
-    box(electronics,[.004,.007,.044],[x,.008,-.003],black,.0003);
-    for(let i=0;i<14;i++)box(electronics,[.0007,.001,.0007],[x,.012,-.023+i*.003],metal,0);
+  // Servo leads run down the bay, leave the lower front outlet and drop into PCA9685 channels 0-5.
+  bundle(root,[[-.015,.115,.018],[-.024,.092,.024],[-.022,.052,.026],[-.008,.014,.024],[-.0055,.008,.0285],
+    [-.0058,.014,.0312],[-.0060,.023,.0316],[-.0062,.0292,.0338],[-.0062,.0272,.0366]],20);
+  bundle(root,[[.018,.070,.021],[.026,.053,.025],[.021,.025,.027],[.0045,.009,.0285],
+    [.0030,.014,.0312],[.0020,.023,.0316],[.0014,.0292,.0338],[.0014,.0272,.0366]],20);
+  // Electronics plate in front of the forearm: Uno and PCA9685 side by side on 5 mm standoffs,
+  // power module and XT60 lead in front of the driver. Board outlines are maker sizes; parts on
+  // them follow the Uno R3 reference layout approximately. Plate, module and pin use are estimates.
+  const [plateW,plateT,plateD]=PARTS.plate_m,[unoL,pcbT,unoW]=PARTS.unoBoard_m,[pcaL,,pcaW]=PARTS.driverBoard_m;
+  const electronics=group(root,'bench_electronics',[.0237,0,.0579]);
+  const plate=new THREE.Shape(),pr=.004,[px,pz]=[plateW/2,plateD/2];
+  plate.moveTo(-px+pr,-pz);plate.lineTo(px-pr,-pz);plate.quadraticCurveTo(px,-pz,px,-pz+pr);plate.lineTo(px,pz-pr);
+  plate.quadraticCurveTo(px,pz,px-pr,pz);plate.lineTo(-px+pr,pz);plate.quadraticCurveTo(-px,pz,-px,pz-pr);
+  plate.lineTo(-px,-pz+pr);plate.quadraticCurveTo(-px,-pz,-px+pr,-pz);
+  mesh(electronics,new THREE.ExtrudeGeometry(plate,{depth:plateT-.001,bevelEnabled:true,bevelThickness:.0005,
+    bevelSize:.0005,bevelSegments:1,curveSegments:3,steps:1}).rotateX(-Math.PI/2).translate(0,.0005,0),black);
+  const pcbTop=plateT+PARTS.standoff_m+pcbT,back=-pz+.0015,unoEnd=px-.003,pcaStart=-px+.003,pcaFront=back+pcaW;
+  // Board frame: u along the length, v across, z0 above the PCB top, all in mm.
+  function board(name,at,turn) {const n=group(electronics,name,at);n.rotation.y=turn;return n;}
+  function part(n,[du,h,dv],[u,v,z0=0],mat,r=0) {return box(n,[du/1e3,h/1e3,dv/1e3],[u/1e3,(z0+h/2)/1e3,-v/1e3],mat,r);}
+  function post(n,u,v,head=true) {
+    cylinder(n,.0023,PARTS.standoff_m,[u/1e3,-pcbT-PARTS.standoff_m/2,-v/1e3],gold,'y',.0023,6);
+    if(head)cylinder(n,.0021,.0011,[u/1e3,.00055,-v/1e3],metal,'y',.0019,8);
   }
-  box(electronics,PARTS.driverBoard_m,[.004,.008,.027],pcb,.0004).rotation.y=Math.PI/2;
-  box(electronics,[.006,.002,.006],[.005,.010,.027],black,.0003);
-  for(let i=0;i<16;i++)for(let row=0;row<3;row++)
-    box(electronics,[.001,.006,.001],[-.024+i*.0033,.012,.021+row*.0025],gold,0);
-  box(electronics,[.012,.009,.008],[.022,.013,.032],blue,.0004);
-  cylinder(electronics,.003,.009,[-.018,.013,.034],metal);
-  box(electronics,[.022,.0016,.016],[-.015,.005,.044],redPcb,.0003);
-  cylinder(electronics,.004,.004,[-.014,.008,.044],gold);
-  box(electronics,[.007,.006,.006],[-.006,.010,.044],blue,.0003);
-  const pack=group(root,'unidentified_power_pack',[.047,.009,-.023]);
-  box(pack,[.018,.016,.064],[0,0,0],metal,.0015);
-  box(pack,[.019,.006,.060],[0,.006,0],black,.001);
-  for(const side of [-1,1])wire(root,[[.045+side*.002,.011,-.049],[.045+side*.002,.004,-.056],
-    [.083+side*.002,.004,-.053],[.094+side*.002,.014,-.036]],side===1?red:black,.0008);
-  wire(root,[[.063,.015,-.037],[.061,.010,-.049],[.083,.005,-.053],[.100,.004,-.043]],pale,.0016);
-  for(let i=0;i<4;i++)wire(electronics,[[-.021+i*.002,.013,-.010],[-.028+i*.002,.022,.008],
-    [-.021+i*.002,.016,.029]],[orange,red,black,pale][i],.0005);
+  function pins(n,us,vs,z0=2.5) {for(const u of us)for(const v of vs)part(n,[.64,6,.64],[u,v,z0],gold);}
+  // Uno, USB end at the plate's right edge, power/analog header along the back.
+  const uno=board('arduino_uno',[unoEnd,pcbTop,back],Math.PI),[L,W]=[unoL*1e3,unoW*1e3];
+  const outline=new THREE.Shape();
+  [[0,0],[L-2.54,0],[L,2.54],[L,W-17.8],[L-2.54,W-15.2],[L-2.54,W-1.5],[L-4,W],[0,W]]
+    .forEach(([u,v],i)=>outline[i?'lineTo':'moveTo'](u/1e3,v/1e3));
+  mesh(uno,new THREE.ExtrudeGeometry(outline,{depth:pcbT,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-pcbT,0),pcb);
+  part(uno,[16.2,10.9,12],[1.8,37.8],metal,.0006);part(uno,[.5,7.2,8.4],[-6.5,37.8,1.8],black);
+  part(uno,[14.2,11,9],[5.2,7.75],black,.0008);
+  for(const [len,u,v] of [[25.4,30.2,50.8],[20.3,54.6,50.8],[20.3,36.8,2.54],[15.2,57.2,2.54]])part(uno,[len,8.5,2.54],[u,v],black);
+  part(uno,[36.6,3,10.2],[45.6,12],black);part(uno,[35.4,3.4,7.4],[45.6,12,3],black,.0006);
+  part(uno,[5.08,2.5,7.62],[64.1,27],black);pins(uno,[62.83,65.37],[24.46,27,29.54]);
+  part(uno,[11,3.6,4.6],[31,26],metal,.0012);part(uno,[5,1.2,7],[18,33],black);
+  part(uno,[6,3.4,6],[6.5,48],black);cylinder(uno,.0016,.0014,[.0065,.0041,-.048],red,'y',.0016,8);
+  for(const u of [16.5,22.8])cylinder(uno,.0031,.0066,[u/1e3,.0033,-.0085],metal,'y',.0031,10);
+  for(const [u,v] of [[14,2.5],[15.3,50.7],[66.1,7.6],[66.1,35.5]])post(uno,u,v);
+  // PCA9685: servo header block along the back, control header at the end facing the Uno.
+  const pca=board('pca9685_driver',[pcaStart,pcbTop,pcaFront],0),columns=[],rows=[17.06,19.6,22.14];
+  for(let k=0;k<16;k++)columns.push(pcaL*500+(k-7.5)*2.54);
+  part(pca,[pcaL*1e3,pcbT*1e3,pcaW*1e3],[pcaL*500,pcaW*500,-pcbT*1e3],pcb);
+  part(pca,[40.64,2.5,7.62],[pcaL*500,19.6],black);pins(pca,columns.slice(0,10),rows);
+  for(const u of columns.slice(10))part(pca,[2.4,14,7.4],[u,19.6,2.5],black);
+  const ends=[6.35,8.89,11.43,13.97,16.51,19.05],endU=[2.2,pcaL*1e3-2.2];
+  for(const u of endU)part(pca,[2.54,2.5,15.24],[u,12.7],black);
+  pins(pca,[endU[0]],ends);pins(pca,[endU[1]],ends.slice(0,2));
+  for(const v of ends.slice(2))part(pca,[2.5,14,2.5],[endU[1],v,2.5],black);
+  part(pca,[10.2,10,7.6],[pcaL*500,4.3],blue,.0006);
+  for(const du of [-2.5,2.5])disc(pca,.0014,[(pcaL*500+du)/1e3,.01005,-.0043],metal);
+  cylinder(pca,.004,.010,[.043,.005,-.0065],black,'y',.004,10);disc(pca,.0036,[.043,.01005,-.0065],metal,'y',10);
+  part(pca,[9.7,1.2,4.4],[20,11],black);
+  for(const [u,v] of [[3,2.6],[3,22.4],[pcaL*1e3-3,2.6],[pcaL*1e3-3,22.4]])post(pca,u,v);
+  // Power: XT60 lead into a small buck module, whose output feeds the driver's servo terminal.
+  const buck=board('power_module',[-.0382,plateT+.002+pcbT,.0133],0);
+  box(buck,[.016,.002,.012],[0,-.001-pcbT,0],black,0);box(buck,[.022,pcbT,.017],[0,-pcbT/2,0],redPcb,0);
+  cylinder(buck,.0038,.0042,[-.003,.0021,-.002],gold,'y',.0038,10);
+  box(buck,[.0068,.0055,.0068],[.0065,.00275,.003],blueLead,0);box(buck,[.005,.0014,.004],[.006,.0007,-.0045],black,0);
+  const plug=group(electronics,'xt60_lead',[-.0632,plateT+.004,.0133]);
+  box(plug,[.016,.008,.015],[0,0,0],yellow,.0012);
+  for(const dz of [-.0036,.0036]){const hole=disc(plug,.0017,[-.0081,0,dz],black,'x',8);hole.rotation.y=-Math.PI/2;}
+  for(const [mat,dz] of [[red,.0025],[black,-.0025]])wire(electronics,[[-.0552,.007,.0133+dz],[-.0532,.0088,.0133+dz],
+    [-.0508,.0088,.0133+dz],[-.0484,.0068,.0133+dz]],mat,.0009,8);
+  for(const [mat,x0,x1] of [[red,-.0300,-.0363],[black,-.0320,-.0413]])wire(electronics,[[x0,.0068,.0062],
+    [x0-.001,.0098,.0032],[(x0+x1)/2-.002,.0124,.0004],[x1,.0134,-.0019]],mat,.0008,8);
+  // Four jumpers (power and I2C) as a flat run from the driver's end header to the Uno's back header.
+  [[19.05,63.5,pale],[16.51,60.96,blueLead],[13.97,40.64,black],[11.43,38.1,red]].forEach(([v,u,mat])=>{
+    const z=pcaFront-v/1e3,x=unoEnd-u/1e3,zt=back+.00254;
+    part(uno,[2.5,5,2.5],[u,2.54,8.5],black);
+    wire(electronics,[[pcaStart+endU[1]/1e3,pcbTop+.016,z],[pcaStart+endU[1]/1e3+.0012,pcbTop+.0176,z],
+      [-.003,pcbTop+.0172,z],[x-.005,pcbTop+.0160,z],[x-.0008,pcbTop+.0152,(z+zt)/2],[x,pcbTop+.0143,zt+.0003],
+      [x,pcbTop+.0132,zt]],mat,.0006,16);
+  });
   // Batch static surfaces at each articulated node. No per-frame geometry work.
   // Empty named source groups retain identity while joint axes remain separate.
   root.updateMatrixWorld(true);

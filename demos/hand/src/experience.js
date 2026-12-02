@@ -39,8 +39,9 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
   controls.minPolarAngle=0.12;controls.maxPolarAngle=Math.PI*.70;
   function resetCamera(){
     const narrow=viewport.clientWidth<500;
-    controls.target.set(.01,narrow?.185:.165,0);
-    camera.position.set(.20,.12,.59).multiplyScalar(narrow?1.25:1).add(controls.target);controls.update();
+    // v10: lower target and slightly wider default view keep the whole electronics plate in frame.
+    controls.target.set(.01,narrow?.178:.158,.012);
+    camera.position.set(.20,.12,.59).multiplyScalar(narrow?1.31:1.07).add(controls.target);controls.update();
   }
   function frontCamera(){
     const narrow=viewport.clientWidth<500;

@@ -1,3 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://vrajpatelrobotics.com/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/projects/lidar-rover/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/projects/quadcopter/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/projects/robotic-arm/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/projects/robotic-hand/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/projects/spider-robot/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/projects/pedal-pcbs/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/projects/arduino-robot/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/teams/qset/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/teams/qmind/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/teams/ftc/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/about/</loc></url>
+  <url><loc>https://vrajpatelrobotics.com/resume/</loc></url>
 </urlset>

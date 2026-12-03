@@ -1,0 +1,328 @@
+/* Project write-ups with source figures, recorded demos and calibration data. */
+@font-face {
+  font-family: 'DejaVu Engineering Mono';
+  src: url('/media/projects/robotic-arm/engineering/dejavu-sans-mono.woff') format('woff');
+  font-display: swap;
+}
+.engineering-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: center;
+  gap: var(--space-7);
+  padding-block: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: var(--hairline) solid var(--line);
+}
+.engineering-intro .cs-summary { max-width: 37ch; }
+.engineering-intro .cs-head .cs-jumps { margin-top: var(--space-5); }
+.engineering-video, .engineering-figure, .engineering-code { margin: 0; min-width: 0; }
+.engineering-video video, .engineering-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-2);
+  background: var(--surface);
+}
+.engineering-video video { aspect-ratio: 8 / 5; }
+.engineering-figure img {
+  width: auto;
+  max-width: 100%;
+  max-height: var(--step-image-height);
+  margin-inline: auto;
+}
+.engineering-video figcaption, .engineering-figure figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.engineering-video figcaption strong { color: var(--text); margin-right: var(--space-2); }
+.engineering-intro ~ .cs-build .cs-block > h3 {
+  font: 600 var(--text-xl)/1.15 var(--font-display);
+  border-top: var(--rule-bold) solid var(--accent);
+  padding-top: var(--space-4);
+  margin: 0 0 var(--space-5);
+}
+.engineering-intro ~ .cs-build .cs-block + .cs-block { border: 0; padding: 0; }
+.engineering-intro ~ .cs-build .cs-step h4 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+.engineering-intro ~ .cs-build .cs-step { min-width: 0; }
+.engineering-intro ~ .cs-build .cs-step + .cs-step {
+  padding-top: var(--space-6);
+  margin-top: var(--space-6);
+  border-top: var(--hairline) solid var(--line-soft);
+}
+.arm-film { position: relative; }
+/* Composite the still and first decoded frame in the same coordinate space. */
+.arm-film:has(.opening-poster[srcset]) { transform: translateZ(0); }
+.arm-film picture, .arm-film .opening-poster { display: block; width: 100%; }
+.arm-film .opening-poster {
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: contain;
+  background: var(--surface);
+  border-radius: var(--radius-2);
+}
+.arm-film video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.arm-film.film-playing video { opacity: 1; }
+/* flagship: all */
+@media screen {
+  .cs-overview-pair, .case-resources, .case-pager { content-visibility: auto; }
+  .cs-overview-pair { contain-intrinsic-block-size: auto 340px; }
+  .case-resources { contain-intrinsic-block-size: auto 220px; }
+  .case-pager { contain-intrinsic-block-size: auto 110px; }
+}
+@media screen and (max-width: 680px) {
+  .cs-overview-pair { contain-intrinsic-block-size: auto 620px; }
+  .case-resources { contain-intrinsic-block-size: auto 400px; }
+  .case-pager { contain-intrinsic-block-size: auto 210px; }
+}
+/* end flagship */
+/* Reserve the long offscreen sections until the reader approaches them. */
+@media screen {
+  .engineering-intro:has(.opening-poster[srcset]) ~ :is(.cs-try, .cs-specs, .cs-gallery),
+  .engineering-intro:has(.opening-poster[srcset]) ~ .cs-build .cs-block {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 700px;
+  }
+}
+.engineering-intro ~ .cs-hero .cs-model-start { position: static; margin: var(--space-2) 0 0; }
+.engineering-intro ~ .cs-hero .cs-model-start:not([hidden]) { display: block; }
+.arm-film button, .engineering-intro ~ .cs-specs .cs-quick a {
+  padding: var(--space-2) var(--space-4);
+  min-height: var(--target-size);
+  color: var(--text);
+  background: var(--page);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.arm-film button { position: absolute; bottom: var(--space-3); left: var(--space-3); font-size: var(--text-sm); }
+.arm-film button:hover, .engineering-intro ~ .cs-specs .cs-quick a:hover { border-color: var(--accent); }
+.arm-chip {
+  display: table;
+  color: var(--text);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--surface);
+  padding: var(--space-1) var(--space-3);
+  margin-top: var(--space-2);
+  font: 500 var(--text-sm)/1.4 var(--font-text);
+}
+.arm-parts { margin-block: var(--space-5); }
+.arm-parts h3 { margin: 0 0 var(--space-3); }
+.arm-parts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-3); }
+.arm-parts li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--surface); border-radius: var(--radius-2); }
+.arm-parts svg, .arm-shot-cover { max-height: 200px; border: 1px solid var(--line); background-size: cover; background-position: center; }
+:is(.shot-rover-side,.shot-rover-top,.shot-rover-strafe) .arm-shot-cover { background-image: linear-gradient(0deg,var(--page),#151b2244),var(--shot-image); }
+.arm-shot svg { fill: none; stroke: currentColor; stroke-width: 1.7; fill: none; stroke: currentColor; stroke-width: 1.5; width: 32px; flex: none; color: var(--axis-e); }
+.arm-parts strong, .arm-parts span { display: block; }
+.arm-parts span { font-size: var(--text-sm); color: var(--muted); }
+.arm-shot { min-width: 0; }
+.arm-shot-cover {
+  border-radius: var(--radius-2); overflow: hidden;
+  display: flex; gap: var(--space-3); align-items: end;
+  aspect-ratio: 16 / 9; padding: var(--space-4); box-sizing: border-box;
+  color: var(--text); background: var(--surface);
+}
+.arm-shot svg { color: currentColor; width: 27px; }
+.arm-shot .slot-shot { margin: var(--space-2) 0; }
+.arm-shot small, .engineering-code pre, .engineering-code code, .fig-architecture [font-family="monospace"] {
+  font-family: 'DejaVu Engineering Mono', ui-monospace, Consolas, monospace;
+}
+.arm-shot .slot-capture { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+/* flagship: robotic-arm */
+.arm-stat { display: inline-grid; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--axis-s); background: var(--surface); margin-top: var(--space-4); }
+.arm-stat strong { font: 600 var(--text-2xl)/1 var(--font-display); }
+.arm-stat span { color: var(--muted); }
+.arm-split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto 1fr; gap: var(--space-3) var(--space-5); }
+.arm-split .cs-step-media { grid-column: 2; grid-row: 1 / 3; align-self: start; }
+.arm-split .arm-rest { grid-column: 1; }
+/* end flagship */
+.engineering-figure svg, .engineering-figure img { display: block; width: 100%; height: auto; max-height: none; }
+.engineering-figure.fig-plot img { max-height: 540px; object-fit: contain; }
+.engineering-figure.fig-controller-plot, .engineering-figure.fig-controller-sliders { display: none; }
+.engineering-intro ~ .cs-links ul.cs-links { max-width: none; width: 100%; }
+.engineering-intro ~ .cs-links li a { padding: var(--space-3); }
+.engineering-intro ~ .cs-links li a:hover { background: var(--surface); }
+.engineering-sequence { margin: var(--space-4) 0; padding-left: var(--space-5); }
+.engineering-sequence li + li { margin-top: var(--space-2); }
+.engineering-sequence li::marker { color: var(--accent); font-weight: 600; }
+.engineering-references { margin-top: var(--space-4); }
+.engineering-data { width: 100%; border-collapse: collapse; line-height: 1.4; font-size: var(--text-sm); }
+.prose > .engineering-data { margin-top: var(--space-4); }
+.engineering-data th, .engineering-data td {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.engineering-data th { color: var(--text); background: var(--surface); }
+.engineering-data caption, .engineering-code figcaption {
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 var(--space-3);
+}
+.engineering-code pre {
+  overflow: auto;
+  padding: var(--space-4);
+  margin: 0 0 var(--space-2);
+  border-left: var(--rule-bold) solid var(--axis-s);
+  background: var(--surface);
+  color: var(--text);
+  font-size: .9em;
+  line-height: 1.5;
+  tab-size: 4;
+}
+.engineering-code > a { color: var(--accent); }
+@media (max-width: 680px) {
+  .engineering-intro { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-top: 0; }
+  .engineering-intro .cs-head { padding-bottom: 0; }
+  .arm-parts ul, .arm-split { grid-template-columns: minmax(0,1fr); }
+/* flagship: robotic-arm */
+  .arm-split .cs-step-media, .arm-split .arm-rest { grid-area: auto; }
+  .engineering-figure.fig-controller { display: none; }
+  .engineering-figure.fig-controller-plot, .engineering-figure.fig-controller-sliders { display: block; }
+  .fig-controller-sliders { margin-top: var(--space-4); }
+/* end flagship */
+  .engineering-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+/* Case-study resource links and project navigation. */
+.case-resources, .case-pager {list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);padding:0;}
+.case-resources li, .project-pagination.case-pager a {position:relative;display:flex;gap:var(--space-4);align-items:center;min-width:0;border:1px solid var(--line);border-radius:var(--radius-2);background:var(--surface);overflow:hidden;padding:var(--space-3);text-decoration:none;}
+.case-resources img,.case-pager img {object-fit:cover;flex:none;border-radius:var(--radius-2);width:30%;max-width:104px;aspect-ratio:4/3;height:auto;}
+.case-resources a,.case-pager a {color:var(--text);text-decoration:none;font-weight:600;}
+.cs-links ul.case-resources {max-width:none;}
+.engineering-intro ~ .cs-links .case-resources li a {padding:0;min-height:0;}
+.cs-links .case-resources li a::after {content:"";position:absolute;inset:0;margin:0;padding:0;}
+.case-resources li:focus-within,.case-resources li:hover,.case-pager a:hover {border-color:var(--accent);}
+.case-resources small,.case-pager small {display:block;font:normal .78rem/1.5 'DejaVu Engineering Mono',monospace;color:var(--muted);}
+.project-pagination.case-pager {display:grid;align-items:stretch;}
+.project-pagination.case-pager a {max-width:none;}
+.case-pager a:last-child {text-align:left;}
+.case-stats {margin:var(--space-4) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);}
+.case-stats div {display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:var(--space-3);border-top:2px solid var(--axis-s);background:var(--surface);}
+.case-stats dt {font-size:var(--text-sm);line-height:1.25;}
+.case-stats dd {margin:0 0 var(--space-2);font:600 var(--text-xl)/1.1 var(--font-display);}
+/* flagship: robotic-arm */
+.shot-arm-shoulder-pair .arm-shot-cover {background-image:linear-gradient(0deg,var(--page),#151b2290),url('/media/slots/arm-shoulder.webp');background-position:center 67%;}
+.architecture-copy {columns:2;column-gap:var(--space-6);max-width:none!important;}
+.architecture-copy > * {break-inside:avoid;}
+.architecture-step .engineering-figure {margin-top:var(--space-5);}
+.engineering-figure.fig-architecture-phone {display:none;}
+/* end flagship */
+.engineering-figure svg text {font-family:var(--font-text);}
+.engineering-figure svg [font-family="monospace"] {font-family:'DejaVu Engineering Mono',monospace;}
+.engineering-figure .diagram-image {background:transparent;border-radius:0;object-fit:contain;}
+.engineering-figure.fig-plot .diagram-image, .fig-plot svg {max-height:560px;}
+.fig-interpolation .diagram-image, .fig-interpolation svg {max-height:406px;}
+.engineering-figure .chart-title {padding:var(--space-3) var(--space-4) 0;background:#202a35;color:var(--text);font:600 var(--text-xl)/1.15 var(--font-display);border-radius:var(--radius-2) var(--radius-2) 0 0;}
+.engineering-intro ~ .cs-build .cs-step-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5);align-items:start;}
+.cs-step-grid > [data-media-slot="arm-drivers"] {grid-column:1/-1;}
+.cs-step-grid > [data-media-slot="arm-drivers"] .media-frame {width:100%;max-height:520px;}
+.calibration-step .fig-poses {margin-block:var(--space-4);}
+.engineering-code pre {white-space:pre;overflow-x:auto;scrollbar-gutter:stable;scrollbar-color:var(--muted) var(--surface);}
+.engineering-code pre::-webkit-scrollbar {height:10px;}
+.engineering-code pre::-webkit-scrollbar-thumb {background:var(--muted);border-radius:4px;}
+@media(max-width:680px){
+  .case-resources,.project-pagination.case-pager,.engineering-intro ~ .cs-build .cs-step-grid {grid-template-columns:minmax(0,1fr);}
+  .arm-film {overflow:hidden;border-radius:var(--radius-2);}
+  [data-project="robotic-arm"] .arm-film :is(video,.opening-poster) {transform:scale(1.07);}
+  .arm-film button {top:12px;right:12px;bottom:auto;left:auto;}
+/* flagship: robotic-arm */
+  .architecture-copy {columns:1;}
+  .engineering-figure.fig-architecture {display:none;}
+  .engineering-figure.fig-architecture-phone {display:block;}
+  .fig-controller-sliders {margin-top:24px;}
+  .fig-controller-plot figcaption,.fig-controller-sliders figcaption {margin-top:24px;}
+/* end flagship */
+  .case-stats {grid-template-columns:minmax(0,1fr);}
+  .case-stats div {flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:var(--space-2);}
+  .case-stats dd {margin:0;}
+}
+.engineering-code pre { white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-gutter: auto; }
+/* flagship: robotic-arm */
+.controller-step .cs-step-media { align-content: start; }
+.controller-step .cs-step-media .media-frame,
+.controller-step .cs-step-media figure { margin-inline: 0; }
+.calibration-step .cs-step-media { gap: var(--space-2); }
+.calibration-step .fig-poses { margin: 0; }
+.calibration-step .fig-poses :is(svg,.diagram-image) { max-height: 145px; }
+.calibration-step .engineering-data :is(th,td) { padding-block: var(--space-2); }
+.controller-step .fig-interpolation { margin-top: var(--space-4); }
+/* end flagship */
+.engineering-figure .figure-phone, .rover-phone-preview { display: none; }
+.rover-demo[data-ready="true"] .rover-preview-caption { display: none; }
+/* flagship: quadcopter */
+[data-project="quadcopter"] :is(.project-sim,.exploded-view figure) { width: 100%; max-width: none; margin-inline: 0; }
+[data-project="quadcopter"] .exploded-stage { aspect-ratio: 2 / 1; height: auto; }
+[data-project="quadcopter"] .exploded-poster { object-fit: contain; }
+/* end flagship */
+/* flagship: lidar-rover */
+[data-project="lidar-rover"] .cs-hero .project-lead .media-frame:has(.system-diagram) { aspect-ratio: 350 / 422; }
+.shot-rover-side { --shot-image: url('/media/projects/lidar-rover/engineering/wheel-detail.webp'); }
+.shot-rover-top { --shot-image: url('/media/projects/lidar-rover/engineering/board-detail.webp'); }
+.shot-rover-strafe { --shot-image: url('/media/projects/lidar-rover/engineering/rover-mapping.webp'); }
+/* end flagship */
+.case-stats dd:has(.arm-chip) { font-size: var(--text-md); }
+.case-stats dd .arm-chip { margin: 0; }
+@media (max-width:680px) {
+  .engineering-code pre { font-size: 12px; }
+  [data-project="quadcopter"] .exploded-stage { aspect-ratio: 4 / 3; }
+  .engineering-figure .figure-wide { display: none; }
+  .engineering-figure .figure-phone { display: block; }
+/* flagship: lidar-rover */
+  .interactive-demo .rover-demo:not([data-ready="true"]) .rover-poster { display: none; }
+  .rover-demo:not([data-ready="true"]) .rover-phone-preview { display: grid; }
+  .rover-phone-preview img { display: block; width: 100%; height: 300px; object-fit: cover; }
+  .rover-phone-preview figure:last-child img { object-fit: contain; }
+  .interactive-demo .rover-demo .rover-visuals[data-view="split"] { display: grid; grid-template-columns: minmax(0,1fr); }
+  .interactive-demo .rover-demo .rover-visuals[data-view="split"] .rover-estimate { position: static; width: 100%; border: 0; }
+  .interactive-demo .rover-demo .rover-visuals[data-view="split"] canvas { height: 320px; }
+  .rover-demo .rover-phone-preview figcaption { padding: 8px 12px; font-size: 16px; }
+/* end flagship */
+}
+
+.pending-measurements { max-width: 32rem; margin-block: var(--space-4); }
+.pending-measurements th { background: transparent; font-weight: 400; }
+.pending-measurements td { width: 5rem; color: var(--muted); }
+.model-disclosure { grid-column: 1 / -1; }
+.model-disclosure > summary, .bench-photo > summary { cursor: pointer; padding-block: var(--space-3); }
+.model-disclosure figure { max-width: 640px; }
+/* flagship: lidar-rover */
+.cs-page[data-project="lidar-rover"] .cs-hero .media-frame:has(.system-diagram) { width: 100%; aspect-ratio: 920 / 236; max-height: none; }
+.cs-page[data-project="lidar-rover"] .cs-hero :is(picture,.system-diagram) { display: block; width: 100%; height: 100%; }
+/* end flagship */
+/* flagship: quadcopter */
+.cs-page[data-project="quadcopter"] .cs-hero > .project-figure { width: 100%; margin: 0; }
+.cs-page[data-project="quadcopter"] .cs-hero > .project-figure .media-frame { width: 100%; aspect-ratio: 4/3; }
+.cs-page[data-project="quadcopter"] .cs-hero > .project-figure img { height: 100%; width: 100%; object-fit: cover; }
+/* end flagship */
+.cs-page .plot-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-5); align-items: start; }
+.cs-page .plot-pair .project-figure { width: 100%; margin: 0; }
+/* flagship: other */
+.cs-page:is([data-project="robotic-hand"],[data-project="arduino-robot"],[data-project="spider-robot"]) .cs-step-media .project-figure { width: 100%; max-width: none; margin-inline: 0; }
+.cs-page:is([data-project="robotic-hand"],[data-project="arduino-robot"],[data-project="spider-robot"]) .cs-step-media .project-figure .media-frame { width: 100%; height: auto; max-height: none; aspect-ratio: var(--image-ratio); }
+.cs-page:is([data-project="robotic-hand"],[data-project="arduino-robot"],[data-project="spider-robot"]) .cs-step-media .media-frame img { width: 100%; height: auto; max-height: none; display: block; }
+.cs-page .pcb-viewer figure { width: min(100%,36rem); margin: 0; }
+.cs-page .pcb-stage { aspect-ratio: 8 / 5; }
+.cs-page .pcb-viewer .arm-shot { margin-top: var(--space-4); max-width: 36rem; }
+/* end flagship */
+.cs-page .arm-shot-cover { aspect-ratio: auto; height: clamp(96px,12vw,160px); }
+@media(max-width:680px) {
+  .cs-page[data-project="lidar-rover"] .cs-hero .media-frame:has(.system-diagram) { aspect-ratio: 350 / 422; }
+  .cs-page .plot-pair { grid-template-columns: minmax(0,1fr); }
+/* flagship: other */
+  .interactive-demo .amp-poster { display: flex; flex-direction: column; min-height: 0; }
+  .interactive-demo .amp-poster > img { height: auto; width: 100%; object-fit: contain; opacity: .85; }
+  .interactive-demo .amp-start-panel { position: static; margin: 0; width: 100%; box-sizing: border-box; }
+  .interactive-demo .amp-pedalboard { grid-template-columns: minmax(0,1fr); }
+  .interactive-demo .amp-pedal-knobs { flex-wrap: wrap; }
+/* end flagship */
+}

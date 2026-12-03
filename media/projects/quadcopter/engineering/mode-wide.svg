@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 310" role="img" aria-labelledby="title desc">
+  <title id="title">Transmitter state transitions</title>
+  <desc id="desc">RB with low throttle arms Manual. RT selects altitude hold. Centring throttle activates it. RT from either hold state returns to Manual. LB or USB loss disarms from every armed state.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#8cd1c3"/></marker></defs>
+  <rect width="590" height="310" rx="8" fill="#202a35"/>
+  <g font-family="Barlow, sans-serif" font-size="16" fill="#ecf1f4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="24" y="42" width="123" height="48" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="85.5" y="71" text-anchor="middle" font-size="16">Disarmed</text>
+    <rect x="348" y="42" width="180" height="48" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="438" y="71" text-anchor="middle" font-size="16">Manual</text>
+    <rect x="348" y="221" width="180" height="48" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="438" y="250" text-anchor="middle" font-size="16">Hold selected</text>
+    <rect x="24" y="221" width="160" height="48" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="104" y="250" text-anchor="middle" font-size="16">Hold active</text>
+    <path d="M148 59 H344" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="246" y="49" text-anchor="middle" font-size="16">RB · throttle &lt; 1050</text>
+    <path d="M347 78 H151" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="245" y="103" text-anchor="middle" font-size="16">LB / USB loss</text>
+    <path d="M486 91 V218" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="492" y="146" text-anchor="start" font-size="16">RT on</text>
+    <path d="M404 219 V94" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="396" y="156" text-anchor="end" font-size="16">RT off</text>
+    <path d="M345 245 H188" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="265" y="233" text-anchor="middle" font-size="16">Throttle centred</text>
+    <text x="264" y="266" text-anchor="middle" font-size="14">|raw − 1500| &lt; 40</text>
+    <path d="M117 219 V124 H366 V94" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="222" y="145" text-anchor="middle" font-size="16">RT off</text>
+    <path d="M64 219 V94" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="73" y="181" text-anchor="start" font-size="16">LB / USB loss</text>
+    <path d="M438 270 V291 H10 V78 H21" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="226" y="285" text-anchor="middle" font-size="16">LB / USB loss</text>
+  </g>
+</svg>

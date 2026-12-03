@@ -7,7 +7,8 @@ export async function mount(element, options = {}) {
   root.className = 'rover-demo'; root.setAttribute('aria-label', 'Rover mapping simulation');
   root.dataset.ready = 'false'; root.dataset.running = 'false'; root.dataset.paused = 'true';
   root.innerHTML = `<div class="rover-gate"><button type="button" class="rover-start">Start mapping</button></div>
-    <img class="rover-poster" alt="A simulated mecanum rover scanning rooms beside its occupancy map">
+    <img loading="lazy" class="rover-poster" alt="A simulated mecanum rover scanning rooms beside its occupancy map">
+<div class="rover-phone-preview"><figure><figcaption>Laser scan</figcaption><img src="/media/projects/lidar-rover/engineering/preview-scan.webp" alt="Simulated rover in the scanned room." loading="lazy"></figure><figure><figcaption>The map</figcaption><img src="/media/projects/lidar-rover/engineering/preview-map.webp" alt="Finished occupancy grid with the estimated rover position." loading="lazy"></figure></div><p class="rover-preview-caption">Finished-map preview</p>
     <p class="rover-status" role="status">Drive through the rooms and watch the map appear.</p>`;
   const poster = root.querySelector('.rover-poster');
   poster.src = posterUrl.href;

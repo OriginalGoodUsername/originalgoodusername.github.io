@@ -103,7 +103,7 @@ export function createPCBViewer(stage, root) {
     // page gives us a narrower viewport so the entire board still fits.
     const verticalHalfAngle = THREE.MathUtils.degToRad(camera.fov / 2);
     const horizontalHalfAngle = Math.atan(Math.tan(verticalHalfAngle) * camera.aspect);
-    const distance = Math.max(config.distance_m, sphere.radius / Math.sin(Math.min(verticalHalfAngle, horizontalHalfAngle)) * 1.1);
+    const distance = sphere.radius / Math.sin(Math.min(verticalHalfAngle, horizontalHalfAngle)) * 1.08;
     camera.near = config.near_m; camera.far = config.far_m;
     camera.position.copy(target).add(new THREE.Vector3(
       Math.cos(elevation) * Math.sin(azimuth), Math.sin(elevation), Math.cos(elevation) * Math.cos(azimuth)

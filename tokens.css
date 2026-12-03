@@ -72,6 +72,7 @@
   --exploded-height: 400px;
   --exploded-height-phone: 340px;
   --reel-thumb-width: 80px;
+  --team-mark-size: 56px;
   --reel-thumb-height: calc(var(--reel-thumb-width) * 3 / 4);
   --target-size: 44px;
   --spec-label-width: 140px;

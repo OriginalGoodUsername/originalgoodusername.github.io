@@ -6,17 +6,20 @@ import { fitArmCamera } from './framing.js';
 import { forward, inverse, interpolate, distance } from './kinematics.js';
 import { JOINTS, HOME_DEG, MOVE_DURATION_S } from './parameters.js';
 
-export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
-  host.innerHTML=`<div class="arm-toolbar"><div class="arm-modes" aria-label="Arm control mode">
-      <button type="button" data-mode="reach" aria-pressed="true">Reach</button>
-      <button type="button" data-mode="joint" aria-pressed="false">Joints</button></div>
-    <button type="button" class="arm-stop">Stop</button></div>
-    <div class="arm-workspace"><div class="arm-viewport" tabindex="0" aria-label="3D arm. Drag the sphere to move the target. Drag elsewhere to orbit.">
+const MIN_TARGET_HIT_RADIUS_PX = 22;
+
+export function createExperience(host,{root,initialMode='reach',reducedMotion,onStop,onFailure}) {
+  host.innerHTML=`<div class="arm-workspace"><div class="arm-viewport" tabindex="0" aria-label="3D arm. Drag the sphere to move the target. Drag elsewhere to orbit.">
       <div class="arm-view-tools"><button type="button" data-view="reset">Reset view</button>
         <button type="button" data-view="in" aria-label="Zoom in">+</button><button type="button" data-view="out" aria-label="Zoom out">−</button></div>
       <p class="arm-view-hint">Drag the sphere to reach. Drag elsewhere to orbit.</p>
       <div class="arm-axis-key"><span>X</span><span>Y</span><span>Z up</span></div></div>
-      <div class="arm-controls"><div class="arm-reach-controls"><h3>Move to a point</h3>
+      <div class="arm-controls">
+      <div class="arm-toolbar"><div class="arm-modes" role="group" aria-label="Arm control mode">
+        <button type="button" data-mode="reach" aria-pressed="true">Move the arm</button>
+        <button type="button" data-mode="joint" aria-pressed="false">Joints</button></div>
+        <button type="button" class="arm-stop">Stop</button></div>
+      <div class="arm-reach-controls"><h3>Move to a point</h3>
         <p>Coordinates in mm, from the base.</p><form class="arm-coordinates">
         ${['x','y','z'].map(axis=>`<label>${axis.toUpperCase()}<input name="${axis}" aria-label="Target ${axis.toUpperCase()} in millimetres" type="number" step="1" min="-1000" max="1000" required></label>`).join('')}
         <button type="submit">Reach point</button></form>
@@ -39,6 +42,8 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.setClearColor(0x171d25); viewport.prepend(renderer.domElement);
+    viewport.before(viewport.querySelector('.arm-view-tools'));
+    viewport.after(viewport.querySelector('.arm-view-hint'));
   const canvas=renderer.domElement; canvas.setAttribute('aria-hidden','true');
   const scene=new THREE.Scene();
   scene.fog=new THREE.Fog(0x19212b,0.9,2.1);
@@ -62,7 +67,7 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
   const guideMaterial=new THREE.LineDashedMaterial({color:0x6cdbc0,dashSize:0.006,gapSize:0.005,transparent:true,opacity:0.5});
   const guide=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),guideMaterial);scene.add(guide);
   let current=[...HOME_DEG], destination=[...HOME_DEG], from=[...HOME_DEG], target=forward(current).position;
-  let mode='reach', moving=false, elapsed_s=0, lastTime=0, raf=0, active=true, dead=false, frameCount=0;
+  let mode=initialMode, moving=false, elapsed_s=0, lastTime=0, raf=0, active=true, dead=false, frameCount=0;
   let dragging=null, pendingTarget=null, reachable=true, reason='Target reached.';
   const raycaster=new THREE.Raycaster(), plane=new THREE.Plane(), pointer=new THREE.Vector2();
   const p=new THREE.Vector3(), dragOffset=new THREE.Vector3();
@@ -139,11 +144,19 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
   function ray(e) {
     const b=canvas.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);
     raycaster.setFromCamera(pointer,camera);
+    return b;
   }
   listen(canvas,'pointerdown',e=>{
-    if(!active||mode!=='reach'||e.button!==0)return;
-    scene.updateMatrixWorld(true);ray(e);
-    if(!raycaster.intersectObject(hitMesh).length)return;
+    if(!active||mode!=='reach'||e.button!==0||dragging!==null)return;
+    const bounds=ray(e);
+    if(!bounds.width||!bounds.height)return;
+    scene.updateMatrixWorld(true);
+    // Pick in CSS pixels so the target stays draggable when the camera zooms out.
+    const projected=p.copy(targetMesh.position).project(camera);
+    const dx=(pointer.x-projected.x)*bounds.width/2;
+    const dy=(pointer.y-projected.y)*bounds.height/2;
+    const nearTarget=Math.abs(projected.z)<=1&&Math.hypot(dx,dy)<=MIN_TARGET_HIT_RADIUS_PX;
+    if(!nearTarget&&!raycaster.intersectObject(hitMesh).length)return;
     const choice=host.querySelector('select').value;
     const normal=new THREE.Vector3(...(choice==='xy'?[0,0,1]:choice==='yz'?[1,0,0]:[0,1,0]));
     plane.setFromNormalAndCoplanarPoint(normal,targetMesh.position);
@@ -169,11 +182,17 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
   sliders.forEach((s,i)=>listen(s,'input',()=>{
     const q=[...destination];q[i]=Number(s.value);moveTo(q);
   }));
-  for(const button of host.querySelectorAll('[data-mode]')) listen(button,'click',()=>{
-    endDrag();pendingTarget=null;mode=button.dataset.mode;
-    host.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    reachPanel.hidden=mode!=='reach';jointPanel.hidden=mode!=='joint';
-    host.querySelector('.arm-view-hint').textContent=mode==='reach'?'Drag the sphere to reach. Drag elsewhere to orbit.':'Drag to orbit. Use the sliders to move the arm.';
+  const modes=[...host.querySelectorAll('[data-mode]')];
+  function syncMode() {
+    modes.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
+    const reaching=mode==='reach';
+    reachPanel.hidden=!reaching;jointPanel.hidden=reaching;
+    const hint=reaching?'Drag the sphere to reach. Drag elsewhere to orbit.':'Drag to orbit. Use the sliders to move the arm.';
+    host.querySelector('.arm-view-hint').textContent=hint;
+    viewport.setAttribute('aria-label',`3D arm. ${hint}`);
+  }
+  for(const button of modes) listen(button,'click',()=>{
+    endDrag();pendingTarget=null;mode=button.dataset.mode;syncMode();
     if(mode==='reach'){target=forward(destination).position;syncFields();solve();}schedule();
   });
   listen(host.querySelector('.arm-stop'),'click',onStop);
@@ -189,7 +208,7 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
   });
   root.dataset.paused='false';
   sliders.forEach((s,i)=>{s.value=destination[i];});
-  syncFields();status.textContent=reason;status.dataset.valid='true';setTheme();resize();
+  syncMode();syncFields();status.textContent=reason;status.dataset.valid='true';setTheme();resize();
   return {
     focus(){viewport.focus({preventScroll:true});},setTheme,
     setReducedMotion(value){reducedMotion=value;if(value){current=[...destination];moving=false;}schedule();},

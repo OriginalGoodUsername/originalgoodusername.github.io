@@ -112,7 +112,7 @@ export async function mount(frame, { signal } = {}) {
   function frameModel() {
     const direction = camera.position.clone().sub(controls.target).normalize();
     controls.target.set(0, .055 + .145 * amount, 0);
-    camera.position.copy(controls.target).addScaledVector(direction, 1.12 + .30 * amount);
+    camera.position.copy(controls.target).addScaledVector(direction, .82 + .40 * amount);
     controls.update();
   }
   function selectAt(event) {

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 236" role="img" aria-labelledby="title desc">
+  <title id="title">Rover system and signal flow</title>
+  <desc id="desc">The laser scanner feeds ROS 2 and slam_toolbox on the Pi. The Pi and Pico exchange commands and feedback over serial micro-ROS. Wheel encoders and the IMU supply odometry.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#8cd1c3"/></marker></defs>
+  <rect width="920" height="236" rx="8" fill="#202a35"/>
+  <g font-family="Barlow, sans-serif" font-size="16" fill="#ecf1f4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="16" y="44" width="145" height="48" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="88.5" y="73" text-anchor="middle" font-size="16">RPLIDAR C1</text>
+    <rect x="231" y="37" width="193" height="62" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="327.5" y="73" text-anchor="middle" font-size="16">Raspberry Pi 5</text>
+    <text x="327" y="88" text-anchor="middle" font-size="13">ROS 2 + slam_toolbox</text>
+    <rect x="574" y="37" width="149" height="62" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="648.5" y="73" text-anchor="middle" font-size="16">RP2040</text>
+    <text x="649" y="88" text-anchor="middle" font-size="13">Motor control</text>
+    <rect x="788" y="44" width="113" height="48" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="844.5" y="73" text-anchor="middle" font-size="16">Four motors</text>
+    <path d="M162 68 H228" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <path d="M430 68 H568" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <text x="499" y="49" text-anchor="middle" font-size="16">Serial micro-ROS</text>
+    <path d="M725 68 H785" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="422" y="158" width="242" height="46" rx="6" fill="#2c3c48" stroke="#82999f"/>
+    <text x="543" y="186" text-anchor="middle" font-size="16">Four encoders + IMU</text>
+    <path d="M419 181 H327 V103" fill="none" stroke="#8cd1c3" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="367" y="169" text-anchor="middle" font-size="16">Odometry</text>
+  </g>
+</svg>

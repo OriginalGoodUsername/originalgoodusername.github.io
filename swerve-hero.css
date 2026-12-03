@@ -17,6 +17,10 @@
   object-fit: contain;
 }
 .swerve-render { pointer-events: none; }
+.swerve-pause { white-space: nowrap; }
+.swerve-hero[data-swerve-state="live"] .swerve-render { pointer-events: auto; }
+.swerve-stage .swerve-poster { object-fit: cover; background-color: var(--page); }
+.swerve-render:focus-visible { outline: var(--hairline) solid var(--accent); outline-offset: calc(-1 * var(--space-1)); }
 .swerve-outgoing {
   background: var(--swerve-poster-background);
   animation: swerve-fade var(--dur-reel) var(--ease-std) both;

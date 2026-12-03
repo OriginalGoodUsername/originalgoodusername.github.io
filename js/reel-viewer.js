@@ -9,6 +9,7 @@ THREE.Cache.enabled = false;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const models = new Map();
 let renderer, scene, camera, controls, model, mixer, floor, grid, host, sun, environment;
+let studioBackdrop, studioLights;
 // Same palette, tone mapping and light colours as dronesim/src/world.js.
 const world = { sky: 0x272e3b, ground: '#33383e', minor: '#3c4248', major: '#464d54' };
 const framing = { height: .70, width: .92, elevationReductionDeg: 4 };
@@ -41,8 +42,17 @@ export function retain(slides) {
 export function preload(slide) {
   if (unavailable) return Promise.reject(new Error('WebGL unavailable'));
   if (!kept.has(slide.source)) return Promise.reject(new Error('Model no longer selected'));
-  if (!models.has(slide.source)) models.set(slide.source, loader.loadAsync(slide.source));
+  if (!models.has(slide.source)) models.set(slide.source, loadModel(slide));
   return models.get(slide.source);
+}
+
+async function loadModel(slide) {
+  if (slide.draco && !loader.dracoLoader) {
+    if (typeof WebAssembly !== 'object') throw new Error('WebAssembly unavailable');
+    const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+    loader.setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/three/examples/jsm/libs/draco/gltf/').setWorkerLimit(1));
+  }
+  return loader.loadAsync(slide.source);
 }
 
 function setup() {
@@ -65,6 +75,27 @@ function setup() {
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.bias = -.0001; sun.shadow.radius = 3;
   scene.add(sun, sun.target);
+  const backdrop = document.createElement('canvas');
+  backdrop.width = 2; backdrop.height = 256;
+  const paint = backdrop.getContext('2d');
+  const sweep = paint.createLinearGradient(0, 0, 0, 256);
+  sweep.addColorStop(0, '#111518');
+  sweep.addColorStop(.52, '#252a30');
+  sweep.addColorStop(1, '#41464d');
+  paint.fillStyle = sweep;
+  paint.fillRect(0, 0, 2, 256);
+  studioBackdrop = new THREE.CanvasTexture(backdrop);
+  studioBackdrop.colorSpace = THREE.SRGBColorSpace;
+  studioLights = new THREE.Group();
+  // Blender coordinates mapped to Three.js Y-up. The key is the shadow-casting sun.
+  for (const [color, energy, x, y, z] of [
+    [0xc4deff, 1.0, .37, .19, .18], [0xfffaf2, 2.1, .10, .37, -.35],
+  ]) {
+    const lamp = new THREE.DirectionalLight(color, energy);
+    lamp.position.set(x, y, z);
+    studioLights.add(lamp, lamp.target);
+  }
+  scene.add(studioLights);
   const room = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
   environment = pmrem.fromScene(room, .04);
   scene.environment = environment.texture; scene.environmentIntensity = .45;
@@ -101,7 +132,7 @@ function setup() {
   document.documentElement.dataset.reelContexts = '1';
 }
 
-function fitModel(config, sphere, frame, fitHeight = framing.height) {
+function fitModel(config, sphere, frame, fitHeight = framing.height, useBounds = false) {
   const target = new THREE.Vector3(...(config.target_m || sphere.center.toArray()));
   const azimuth = THREE.MathUtils.degToRad(config.azimuth_deg ?? 35);
   const elevationDeg = Math.max(5, (config.elevation_deg ?? 30) - framing.elevationReductionDeg);
@@ -113,7 +144,15 @@ function fitModel(config, sphere, frame, fitHeight = framing.height) {
     const positions = node.geometry?.attributes.position;
     if (!positions) return;
     node.castShadow = node.receiveShadow = true;
-    for (let i = 0; i < positions.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld));
+    if (useBounds) {
+      if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+      const { min, max } = node.geometry.boundingBox;
+      for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+        points.push(new THREE.Vector3(x, y, z).applyMatrix4(node.matrixWorld));
+      }
+    } else {
+      for (let i = 0; i < positions.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld));
+    }
   });
   const rect = frame.getBoundingClientRect();
   camera.fov = config.fov_deg || 40; camera.aspect = rect.width / rect.height;
@@ -168,15 +207,26 @@ export async function show(slide, frame, { fitHeight } = {}) {
   const box = new THREE.Box3().setFromObject(model);
   const sphere = box.getBoundingSphere(new THREE.Sphere());
   const config = slide.camera || {};
-  const distance = fitModel(config, sphere, frame, fitHeight ?? framing.height);
+  const distance = fitModel(config, sphere, frame, fitHeight ?? framing.height, slide.studio);
   if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); }
+  const sky = slide.studio ? 0x182029 : world.sky;
+  scene.background = slide.studio ? studioBackdrop : new THREE.Color(sky);
+  studioLights.visible = Boolean(slide.studio);
+  studioLights.position.copy(sphere.center);
+  sun.color.setHex(slide.studio ? 0xffe8cc : 0xfff7e8);
+  renderer.toneMapping = slide.studio ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping;
   floor = new THREE.Mesh(new THREE.PlaneGeometry(distance * 80, distance * 80),
-    new THREE.MeshLambertMaterial({ color: 0xffffff, map: grid }));
+    slide.studio ? new THREE.ShadowMaterial({ opacity: .42 }) : new THREE.MeshLambertMaterial({ color: 0xffffff, map: grid }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = box.min.y - sphere.radius * .01;
   floor.receiveShadow = true; scene.add(floor);
-  scene.fog = new THREE.Fog(world.sky, distance * 10, distance * 38);
-  sun.position.copy(sphere.center).add(new THREE.Vector3(-3, 7, 4).multiplyScalar(distance));
+  // Low cameras can see the floor meet the sky. Fade the floor near the arm
+  // while keeping the grid and shadow readable under its base.
+  scene.fog = slide.soft_horizon || slide.studio
+    ? new THREE.Fog(sky, distance * 1.8, distance * 5.5)
+    : new THREE.Fog(world.sky, distance * 10, distance * 38);
+  const keyDirection = slide.studio ? new THREE.Vector3(-2.8, 4.8, 3.7) : new THREE.Vector3(-3, 7, 4);
+  sun.position.copy(sphere.center).add(keyDirection.multiplyScalar(distance));
   sun.target.position.copy(sphere.center);
   Object.assign(sun.shadow.camera, { left: -distance * 2, right: distance * 2, top: distance * 2, bottom: -distance * 2, near: distance / 10, far: distance * 30 });
   sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = distance * .002;

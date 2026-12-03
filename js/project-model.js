@@ -9,7 +9,8 @@ for (const figure of document.querySelectorAll('[data-project-model]')) {
   const button = figure.querySelector('.cs-model-start');
   const status = figure.querySelector('.cs-model-status');
   const slide = JSON.parse(figure.dataset.projectModel);
-  let viewer, visible = false, requested = !needsTap, loading = false, frame = null, last = 0;
+  const disclosure = figure.closest('.model-disclosure');
+  let viewer, visible = false, requested = Boolean(disclosure) || !needsTap, loading = false, frame = null, last = 0;
 
   function loop(now) {
     const dt = Math.min(.1, (now - last) / 1000);
@@ -23,7 +24,7 @@ for (const figure of document.querySelectorAll('[data-project-model]')) {
     if (!active && frame !== null) { cancelAnimationFrame(frame); frame = null; }
   }
   async function load() {
-    if (!visible || !requested || loading || viewer || document.hidden) return;
+    if ((disclosure && !disclosure.open) || !visible || !requested || loading || viewer || document.hidden) return;
     loading = true;
     figure.dataset.state = 'loading';
     button.disabled = true;
@@ -39,14 +40,15 @@ for (const figure of document.querySelectorAll('[data-project-model]')) {
     } catch {
       figure.dataset.state = 'error';
       button.hidden = true;
-      status.textContent = 'The 3D view is unavailable here. The picture shows the same model.';
+      status.textContent = 'The 3D view is unavailable here.';
     } finally {
       loading = false;
       button.disabled = false;
     }
   }
 
-  button.hidden = !needsTap;
+  button.hidden = Boolean(disclosure) || !needsTap;
+  disclosure?.addEventListener('toggle', () => { run(); load(); });
   button.addEventListener('click', () => { requested = true; load(); });
   new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
@@ -65,8 +67,8 @@ for (const figure of document.querySelectorAll('[data-project-model]')) {
     viewer?.hide();
     viewer = undefined;
     figure.dataset.state = 'idle';
-    requested = !needsTap;
-    button.hidden = !needsTap;
+    requested = Boolean(disclosure) || !needsTap;
+    button.hidden = Boolean(disclosure) || !needsTap;
   });
   window.addEventListener('pageshow', event => { if (event.persisted) load(); });
 }

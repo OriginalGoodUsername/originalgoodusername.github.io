@@ -4,12 +4,12 @@ if (images.length) {
   function show(next) {
     index = (next + images.length) % images.length;
     const link = images[index];
-    const original = link.querySelector('img');
+    const original = link.querySelector('img') || link.querySelector('template').content.querySelector('img');
     image.src = link.href;
     image.alt = original.alt;
     image.width = original.width;
     image.height = original.height;
-    caption.textContent = link.closest('figure').querySelector('figcaption').textContent;
+    caption.textContent = link.closest('figure').querySelector('figcaption')?.textContent ?? '';
     count.textContent = `${index + 1} of ${images.length}`;
   }
   function create() {

@@ -34,7 +34,14 @@ for (const frame of document.querySelectorAll('[data-demo-entry]')) {
         status.textContent = 'The demo is unavailable. You can still read the build below.';
       }
     }
-    void mountNative();
+    // Keep Start available to keyboard and assistive technology throughout the document.
+    // The small gate can mount after the opening paints. Its renderer still requires Start.
+    if (frame.closest('[data-project="robotic-arm"], [data-project="lidar-rover"]')
+        && document.readyState !== 'complete') {
+      window.addEventListener('load', mountNative, { once: true });
+    } else {
+      void mountNative();
+    }
     window.addEventListener('pagehide', () => {
       generation++;
       frame.demoInstance?.dispose();

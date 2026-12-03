@@ -32,3 +32,15 @@
 .hand-notes{padding:12px 16px;border-top:1px solid var(--hand-line);font-size:14px;color:var(--hand-muted);}.hand-notes summary{cursor:pointer;min-height:30px;display:list-item;}.hand-notes p{max-width:780px;margin:8px 0;}
 @media(max-width:720px){.hand-workspace{grid-template-columns:1fr;}.hand-viewport{height:390px;}.hand-controls{border-left:0;border-top:1px solid var(--hand-line);padding:18px 18px 20px;}.hand-toolbar{flex-wrap:wrap;padding:10px;}.hand-toolbar p{display:none;}.hand-toolbar button{font-size:14px;padding:8px 10px;}.hand-controls h3{font-size:20px;}.hand-channel{margin-bottom:10px;}.hand-channel input{min-height:38px;}.hand-camera-panel{align-items:flex-start;gap:12px;flex-wrap:wrap;}.hand-preview{flex-basis:144px;width:144px;}.hand-camera-copy{min-width:150px;}.hand-poster{min-height:420px;}.hand-poster>img{height:420px;object-fit:cover;}.hand-start{padding-bottom:18px;}.hand-view-hint{font-size:12px;}}
 @media(prefers-reduced-motion:reduce){.hand-demo *{scroll-behavior:auto;}}
+
+.hand-poster { min-height: 0; }
+.hand-poster > img {
+  height: clamp(300px, 50vw, 460px);
+  object-fit: contain;
+  background: var(--hand-scene);
+}
+.hand-start { position: static; padding-top: 22px; }
+@media (max-width: 470px) {
+  /* The narrow box only crops the empty sides of the 1100 × 700 frame. */
+  .hand-poster > img { object-fit: cover; }
+}

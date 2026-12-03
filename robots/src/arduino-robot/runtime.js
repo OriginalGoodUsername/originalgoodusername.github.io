@@ -17,7 +17,7 @@ export async function createRobot(root,options) {
     <div class="arduino-touch"><div class="arduino-stick" role="group" aria-label="Drive and steer touch stick"><i></i></div><p>Drag to drive and steer.<br>Release to stop.<br>Auto drives on its own.</p></div>
   </div>
   <p class="arduino-contact" hidden>Touching an obstacle. Reverse or turn, or press Reset.</p>
-  <p class="arduino-help">Drag the view to orbit. W/S drive, A/D turn. Shift turbo, Ctrl slow, Esc stops.<br>Gamepad: left stick drives and turns. LB slow, RB turbo. LT manual, RT auto.</p>
+  <p class="arduino-help"><span class="demo-key-guide">Drag the view to orbit. W/S drive, A/D turn. Shift turbo, Ctrl slow, Esc stops.<br>Gamepad: left stick drives and turns. LB slow, RB turbo. LT manual, RT auto.</span><span class="demo-touch-guide">Drag the stick to drive and steer. Release to stop. Choose Auto to watch the sensor readings.</span></p>
   <p class="arduino-note">Simulation using my control code. Size and speed are estimates. The cones illustrate sensor direction; decisions use ideal centre rays.</p>`;
   root.insertBefore(panel,root.querySelector('.arduino-status'));
   const stage=panel.querySelector('.arduino-stage'),speed=panel.querySelector('select'),stick=panel.querySelector('.arduino-stick');

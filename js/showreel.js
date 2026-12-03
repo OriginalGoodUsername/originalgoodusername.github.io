@@ -1,6 +1,7 @@
 const phone = matchMedia('(max-width: 959px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let viewer, viewerPromise, noWebGL = false, active = null, disposed = false;
+let heroOwnsViewer = document.documentElement.hasAttribute('data-swerve-owns-viewer');
 let last = performance.now(), hoverTimer, frameRequest = null;
 const nearbyStages = new Set();
 const videos = new Map();
@@ -81,7 +82,11 @@ function prefetch(state) {
   const next = slides(state.item)[state.index + 1] || (state.section.items.length > 1 ? slides(following)[0] : null);
   if (next?.kind === 'clip' && slides(state.item)[state.index + 1] === next) videoFor(next);
   // Parse the next GLB during this slide, so the model is ready when its caption appears.
-  if (next?.kind === 'model') loadViewer().then(v => { v.retain(retainModels(state)); return v.preload(next); }).catch(() => {});
+  if (next?.kind === 'model') loadViewer().then(v => {
+    if (heroOwnsViewer || state !== active) return;
+    v.retain(retainModels(state));
+    return v.preload(next);
+  }).catch(() => {});
 }
 function videoFor(slide) {
   if (!videos.has(slide.source)) {
@@ -237,8 +242,9 @@ async function show(state, index, { resting = false } = {}) {
         if (event.key === 'Home') { event.preventDefault(); stop(state.section); v.resetView(); }
       };
     } catch {
+      if (state !== active || token !== state.token) return;
       noWebGL = true; document.documentElement.dataset.reelFallback = 'photo';
-      if (state === active) show(state, firstPhoto(state.item)); return;
+      show(state, firstPhoto(state.item)); return;
     }
   } else if (!allowed(state.item)) {
     node = image(slide, slide.poster); state.frame.prepend(node); state.gated = true;
@@ -260,6 +266,7 @@ async function show(state, index, { resting = false } = {}) {
   document.dispatchEvent(new CustomEvent('reel:slide', { detail: { section: state.section.root.id, slug: state.item.slug, index, kind: slide.kind, duration: duration(slide), at: performance.now() } }));
 }
 function activate(section, index) {
+  if (heroOwnsViewer) document.dispatchEvent(new Event('reel:viewer-request'));
   const item = section.items[index];
   if (active?.item === item && active.phone === phone.matches) return;
   reset(active); section.selected = index;
@@ -285,7 +292,7 @@ function visibleArea(node) {
   return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
 }
 function visibility() {
-  if (disposed || document.hidden || phone.matches) return;
+  if (disposed || document.hidden || phone.matches || heroOwnsViewer) return;
   let best, area = 0;
   for (const section of sections) {
     if (!nearbyStages.has(section.desktop)) continue;
@@ -309,7 +316,8 @@ function layout() {
       caption(state, slide); details(section, item); controls(state);
     }
   }
-  schedule(); viewer?.resize();
+  schedule();
+  if (!heroOwnsViewer) viewer?.resize();
 }
 for (const section of sections) {
   section.root.addEventListener('focusin', event => {
@@ -352,6 +360,15 @@ for (const frame of document.querySelectorAll('.showreel .reel-frame')) {
 }
 document.addEventListener('reel:model-interact', () => { if (active) stop(active.section); });
 document.addEventListener('reel:webgl-lost', () => { noWebGL = true; if (active) show(active, firstPhoto(active.item)); });
+document.addEventListener('swerve:viewer', event => {
+  heroOwnsViewer = event.detail;
+  if (heroOwnsViewer) {
+    clearTimeout(hoverTimer);
+    reset(active);
+    active = null;
+    schedule();
+  } else queueMicrotask(schedule);
+});
 const stageObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (entry.isIntersecting) nearbyStages.add(entry.target);
@@ -362,7 +379,7 @@ const stageObserver = new IntersectionObserver(entries => {
 for (const section of sections) stageObserver.observe(section.desktop);
 
 function schedule() {
-  if (phone.matches || document.hidden || disposed || !nearbyStages.size) {
+  if (phone.matches || document.hidden || disposed || heroOwnsViewer || !nearbyStages.size) {
     if (frameRequest !== null) cancelAnimationFrame(frameRequest);
     frameRequest = null;
     if (active) {
@@ -379,7 +396,10 @@ function schedule() {
 }
 document.addEventListener('visibilitychange', schedule);
 window.addEventListener('scroll', visibility, { passive: true });
-window.addEventListener('resize', () => { viewer?.resize(); visibility(); });
+window.addEventListener('resize', () => {
+  if (!heroOwnsViewer) viewer?.resize();
+  visibility();
+});
 phone.addEventListener('change', layout);
 reduced.addEventListener('change', () => {
   if (reduced.matches) for (const section of sections) stop(section);

@@ -33,7 +33,7 @@ function release(gltf) {
   disposedModels++;
 }
 export function retain(slides) {
-  kept = new Set(slides.filter(Boolean).slice(0, 2).map(slide => slide.source));
+  kept = new Set(slides.filter(Boolean).map(slide => slide.source));
   for (const [source, promise] of models) if (!kept.has(source)) {
     models.delete(source); promise.then(release).catch(() => {});
   }
@@ -155,6 +155,12 @@ export async function show(slide, frame, { fitHeight } = {}) {
   setup();
   const gltf = await preload(slide);
   if (token !== generation) return false;
+  // Drain any orbit velocity from the outgoing model before fitting this one.
+  // A paused project reel can inherit the canvas from the rotating swerve hero.
+  controls.autoRotate = false;
+  controls.enableDamping = false;
+  controls.update(0);
+  controls.enableDamping = true;
   if (model) scene.remove(model);
   mixer?.stopAllAction();
   model = gltf.scene;

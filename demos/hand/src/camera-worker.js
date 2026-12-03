@@ -11,6 +11,11 @@ self.onmessage=async event=>{
         'hand_landmarker.task':new URL('../vendor/mediapipe/hand_landmarker.task',self.location.href).href
       };
       const asset=path=>assets[path];
+      self.Module = { printErr(line) {
+        if (line.startsWith('INFO: ')) console.info(line);
+        else if (line.startsWith('WARNING: ')) console.warn(line);
+        else console.error(line);
+      } };
       detector=await HandLandmarker.createFromOptions({
         wasmLoaderPath:asset('wasm/vision_wasm_nosimd_internal.js'),
         wasmBinaryPath:asset('wasm/vision_wasm_nosimd_internal.wasm'),

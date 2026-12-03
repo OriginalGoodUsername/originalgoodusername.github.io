@@ -15,7 +15,7 @@ export function createRenderer(room,map,config) {
   renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(c.scene.camera_fov_deg,1,.015,45);
   const pmrem=new THREE.PMREMGenerator(renderer),environment=new RoomEnvironment();
-  const envTarget=pmrem.fromScene(environment,.04);scene.environment=envTarget.texture;scene.environmentIntensity=.9;
+  const envTarget=pmrem.fromScene(environment,.04,.1,100,{size:matchMedia('(pointer: coarse)').matches ? 64 : 128});scene.environment=envTarget.texture;scene.environmentIntensity=.9;
   environment.dispose();pmrem.dispose();
   const key=new THREE.DirectionalLight(0xffefda,3);key.castShadow=true;
   key.shadow.mapSize.setScalar(matchMedia('(max-width:640px)').matches?c.scene.shadow_phone_px:c.scene.shadow_desktop_px);

@@ -16,6 +16,7 @@
   --on-axis: #151b22;
   --clear: transparent;
   --backdrop: #0b1015e6;
+  --swerve-poster-background: linear-gradient(#090c12, #0b0f15 40%, #0b0f15 55%, #080b12);
   --reel-caption-bg: #151b22ed;
   --sim-shadow: #0b101526;
   --sim-sky: #253744;
@@ -644,6 +645,17 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
 }
 .cs-try .try-it, .cs-try .exploded-view, .cs-try .pcb-viewer { margin: 0 0 var(--space-7); max-width: 100%; }
 .cs-try > section:last-child { margin-bottom: 0; }
+.cs-head .cs-jumps { margin-top: var(--space-2); }
+.interactive-demo .hand-presets { margin-block: var(--space-3) var(--space-5); }
+.interactive-demo .demo-touch-guide { display: none; }
+@media (pointer: coarse) {
+  .interactive-demo .demo-key-guide { display: none; }
+  .interactive-demo .demo-touch-guide { display: inline; }
+}
+.cs-try .try-it > p:first-of-type:not(.demo-caption) {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-4);
+}
 .cs-gallery .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
 .cs-gallery .project-figure { margin: 0; }
 .cs-page .cs-gallery .media-frame {
@@ -716,6 +728,7 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
   .interactive-demo .rover-demo:not([data-ready="true"]) .rover-status { order: 2; }
   .interactive-demo .rover-visuals[data-view="split"] .rover-estimate { position: static; width: auto; border: 0; border-top: var(--hairline) solid var(--line); background: var(--clear); }
   .interactive-demo .rover-visuals[data-view="split"] .rover-map { height: var(--rover-map-height); }
+  .interactive-demo .rover-visuals[data-view="split"] .rover-room { height: clamp(12rem, 29svh, var(--rover-map-height)); }
   .interactive-demo .rover-visuals[data-view="split"] .rover-estimate figcaption { font-size: var(--text-sm); padding: var(--space-2) var(--space-3) 0; }
   .interactive-demo .rover-visuals[data-view="split"] .rover-estimate figcaption span { display: inline; }
 }

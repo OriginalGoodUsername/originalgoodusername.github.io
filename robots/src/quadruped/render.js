@@ -3,9 +3,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {legs,walkPose,photoPose,lowestOffset} from './motion.js';
+import {legs,walkPose,drivePose,photoPose,lowestOffset} from './motion.js';
 import {viewConfig} from './view-config.js';
-import {modelPoints,fitModel} from './frame-model.js';
+import {fitModel} from './frame-model.js';
 
 function concrete(){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d'),data=ctx.createImageData(256,256);let seed=127;
   for(let i=0;i<data.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const n=132+(seed>>>28);data.data[i]=n;data.data[i+1]=n+3;data.data[i+2]=n+5;data.data[i+3]=255;}ctx.putImageData(data,0,0);
@@ -19,7 +19,7 @@ export async function createView(container,{modelUrl,theme='dark',signal,preview
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
     scene=new T.Scene();const camera=new T.PerspectiveCamera(viewConfig.fov_deg,1,.005,30);camera.position.fromArray(viewConfig.desktop_position_m);
-    pmrem=new T.PMREMGenerator(renderer);room=new RoomEnvironment();env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.65;
+    pmrem=new T.PMREMGenerator(renderer);room=new RoomEnvironment();env=pmrem.fromScene(room,.04,.1,100,{size:matchMedia('(pointer: coarse)').matches ? 64 : 128});scene.environment=env.texture;scene.environmentIntensity=.65;
     const key=new T.DirectionalLight(0xfff1df,2.5);key.position.set(-.5,1,.6);key.castShadow=true;
     key.shadow.mapSize.setScalar(container.clientWidth<600?1024:2048);Object.assign(key.shadow.camera,{left:-.65,right:.65,top:.65,bottom:-.65,near:.01,far:3});key.shadow.bias=-.0003;key.shadow.normalBias=.0004;key.shadow.radius=3;scene.add(key,key.target);
     texture=concrete();floor=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshStandardMaterial({map:texture,roughness:.94,metalness:0}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.receiveShadow=true;scene.add(floor);
@@ -54,7 +54,16 @@ export async function createView(container,{modelUrl,theme='dark',signal,preview
       else{camera.position.set(.025,.39,.56);controls.target.set(0,.12,0);camera.fov=35;}
       camera.updateProjectionMatrix();controls.update();render();}
     function standalone(){camera.clearViewOffset();floor.visible=false;camera.position.fromArray(viewConfig.desktop_position_m);controls.target.fromArray(viewConfig.target_m);controls.update();render();}
-    setTheme(theme);pose(walkPose());framingPoints=modelPoints(model);resize();render();
+    setTheme(theme);pose(drivePose());
+    const bounds = new T.Box3().setFromObject(model, true);
+    pose(walkPose());
+    bounds.expandByObject(model, true);
+    framingPoints = [];
+    for (const x of [bounds.min.x, bounds.max.x])
+      for (const y of [bounds.min.y, bounds.max.y])
+        for (const z of [bounds.min.z, bounds.max.z])
+          framingPoints.push(new T.Vector3(x, y, z));
+    resize();render();
     return {renderer,scene,camera,controls,model,clips:gltf.animations,update,pose,render,resize,setTheme,reference,standalone,dispose:cleanup};
   }catch(error){cleanup();throw error;}
 }

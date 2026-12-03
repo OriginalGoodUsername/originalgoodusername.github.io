@@ -7,7 +7,7 @@ export function lightArmScene(renderer,scene,phone=false) {
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(renderer);
-  const environment=pmrem.fromScene(room,0.04);scene.environment=environment.texture;
+  const environment=pmrem.fromScene(room,0.04,.1,100,{size:matchMedia('(pointer: coarse)').matches ? 64 : 128});scene.environment=environment.texture;
   scene.environmentIntensity=0.45;room.dispose();pmrem.dispose();
   const key=new THREE.DirectionalLight(0xffffff,2.8);key.position.set(0.1,-0.4,0.9);key.castShadow=true;
   key.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);

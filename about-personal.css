@@ -1,0 +1,252 @@
+.about-personal {
+  max-width: var(--case-width);
+  margin-inline: auto;
+}
+
+.about-personal .page-heading {
+  padding-top: var(--space-7);
+}
+
+.about-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .52fr);
+  align-items: start;
+  gap: var(--space-7);
+  margin-top: var(--space-5);
+}
+
+.about-profile .prose {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.about-profile .media-slot {
+  grid-column: 2;
+  width: min(100%, 19rem);
+  justify-self: end;
+}
+
+.about-personal .media-slot .media-frame {
+  aspect-ratio: var(--slot-ratio);
+}
+
+.about-profile .media-slot .media-frame {
+  border-radius: var(--radius-2);
+}
+
+.about-photo-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, .75fr);
+  align-items: start;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+.about-photo-notes > :nth-child(2) {
+  margin-top: var(--space-5);
+}
+
+.about-photo-notes .media-frame {
+  border-radius: var(--radius-2);
+}
+
+.about-workbench, .about-activity, .about-personal .about-contact {
+  border-top: var(--hairline) solid var(--line);
+  padding-top: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+.about-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
+#currently-building {
+  scroll-margin-top: var(--space-5);
+}
+
+.about-personal h2:not(.section-title) {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  margin: 0 0 var(--space-3);
+}
+
+.about-workbench dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.about-workbench dl > div {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.about-workbench dt {
+  color: var(--muted);
+}
+
+.about-workbench dd {
+  margin: 0;
+}
+
+.about-music {
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  background: var(--surface);
+  border-radius: var(--radius-2);
+}
+
+.about-music-intro, .about-favourites, .about-music-placeholder {
+  margin: 0;
+}
+
+.about-favourites, .about-music-placeholder {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+
+.about-favourites strong {
+  color: var(--text);
+  font-weight: 600;
+  margin-right: var(--space-2);
+}
+
+.about-music-live {
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4) var(--space-7);
+  margin-top: var(--space-5);
+  border-top: var(--hairline) solid var(--line);
+  padding-top: var(--space-4);
+}
+
+.about-music-live h3 {
+  font-size: var(--text-md);
+  line-height: 1.3;
+  margin: 0 0 var(--space-2);
+}
+
+.about-music-live h3 span {
+  margin-left: var(--space-2);
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+
+.about-current-track {
+  grid-column: 1 / -1;
+}
+
+[data-music-track] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+[data-music-track] img {
+  width: var(--space-8);
+  height: var(--space-8);
+  object-fit: cover;
+  border-radius: var(--radius-1);
+}
+
+.about-track-artists {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.about-track-list, .about-artist-list {
+  margin: 0;
+}
+
+.about-track-list {
+  list-style: none;
+  padding: 0;
+}
+
+.about-track-list li + li, .about-artist-list li + li {
+  margin-top: var(--space-2);
+}
+
+.about-artist-list {
+  padding-inline-start: var(--space-5);
+}
+
+.about-music-live a {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--target-size);
+  min-width: var(--target-size);
+  overflow-wrap: anywhere;
+}
+
+.about-music-live a:has(.about-track-artists) { text-decoration: none; }
+.about-music-live a .track-name { text-decoration: underline; }
+
+.about-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+.about-section-heading .text-links {
+  margin-top: 0;
+}
+
+/* Row-reverse makes a scrolling calendar open on the latest weeks. */
+.about-contributions-scroll {
+  display: flex;
+  flex-direction: row-reverse;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-1);
+}
+
+.about-contributions {
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  height: auto;
+}
+
+.about-contributions text {
+  font: var(--text-sm) var(--font-text);
+  fill: var(--muted);
+}
+
+.about-contribution-caption {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin: var(--space-2) 0 0;
+}
+
+.about-contributions [data-level="0"] { fill: var(--surface-2); }
+.about-contributions [data-level="1"] { fill: color-mix(in srgb, var(--axis-e) 28%, var(--surface-2)); }
+.about-contributions [data-level="2"] { fill: color-mix(in srgb, var(--axis-e) 53%, var(--surface-2)); }
+.about-contributions [data-level="3"] { fill: color-mix(in srgb, var(--axis-e) 78%, var(--surface-2)); }
+.about-contributions [data-level="4"] { fill: var(--axis-e); }
+
+@media (max-width: 680px) {
+  .about-personal .page-heading { padding-top: var(--space-6); }
+  .about-profile { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .about-profile .prose { grid-row: auto; }
+  .about-profile .media-slot { grid-column: 1; width: min(72%, 16rem); justify-self: start; }
+  .about-photo-notes { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-5); }
+  .about-photo-notes > :nth-child(2) { width: 100%; justify-self: stretch; margin-top: 0; }
+  .about-workbench, .about-music-live { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .about-workbench dl > div { grid-template-columns: 6em minmax(0, 1fr); }
+  .about-music { padding: var(--space-4); }
+  .about-contributions-scroll { padding-bottom: var(--space-2); }
+  .about-contributions { flex-basis: 40rem; width: 40rem; }
+}

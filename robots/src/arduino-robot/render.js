@@ -14,7 +14,7 @@ export async function createView(container,{modelUrl,theme='dark',signal,preview
     const phone=container.clientWidth<600;
     renderer.setPixelRatio(Math.min(devicePixelRatio,phone?1.25:2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-    pmrem=new T.PMREMGenerator(renderer);room=new RoomEnvironment();environment=pmrem.fromScene(room,.04);scene.environment=environment.texture;scene.environmentIntensity=.65;
+    pmrem=new T.PMREMGenerator(renderer);room=new RoomEnvironment();environment=pmrem.fromScene(room,.04,.1,100,{size:matchMedia('(pointer: coarse)').matches ? 64 : 128});scene.environment=environment.texture;scene.environmentIntensity=.65;
     const key=new T.DirectionalLight(0xfff2df,2.5);key.position.set(-.3,1.7,1);key.castShadow=true;key.shadow.mapSize.setScalar(phone?1024:2048);
     Object.assign(key.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6,near:.1,far:4});key.shadow.normalBias=.0005;key.shadow.bias=-.00005;scene.add(key,key.target);
     const floor=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshStandardMaterial({color:'#303b43',roughness:.94}));floor.rotation.x=-Math.PI/2;floor.position.set(1,-.001,1.3);floor.receiveShadow=true;scene.add(floor);

@@ -2,7 +2,7 @@
 .exploded-view h2 { margin-bottom: var(--space-4); }
 .exploded-stage { height: var(--exploded-height); position: relative; overflow: hidden; background: var(--surface); isolation: isolate; }
 .exploded-stage canvas, .exploded-poster { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.exploded-poster { object-fit: cover; }
+.exploded-poster { object-fit: contain; }
 .exploded-stage canvas { touch-action: pan-y; }
 .exploded-stage canvas:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: calc(-1 * var(--space-1)); }
 .exploded-start { position: absolute; left: 50%; bottom: var(--space-5); transform: translateX(-50%); z-index: 2; white-space: nowrap; }

@@ -1,3 +1,10 @@
+.arduino-demo{--arduino-bg:#151b22;--arduino-panel:#1b242deb;--arduino-text:#eef2f4;--arduino-muted:#bac6ce;--arduino-line:#55636f;--arduino-accent:#9dddc9;position:relative;background:var(--arduino-bg);color:var(--arduino-text);font:15px/1.45 var(--arduino-font,Arial,sans-serif);isolation:isolate;overflow:hidden;min-height:650px}
+
+.arduino-demo [hidden]{display:none!important}.arduino-demo button,.arduino-demo select{font:inherit;min-height:44px;border:1px solid var(--arduino-line);border-radius:4px;padding:8px 13px;color:var(--arduino-text);background:var(--arduino-panel);cursor:pointer}.arduino-demo button:focus-visible,.arduino-demo select:focus-visible,.arduino-demo canvas:focus-visible,.arduino-stage:focus-visible{outline:2px solid var(--arduino-accent);outline-offset:-3px}.arduino-demo [aria-pressed=true]{background:var(--arduino-accent);color:var(--arduino-bg)}
+.arduino-poster{width:100%;height:600px;display:block;object-fit:cover}.arduino-gate{position:absolute;left:24px;bottom:72px;max-width:290px;background:var(--arduino-panel);padding:20px;border:1px solid var(--arduino-line);z-index:3}.arduino-gate h2{font-size:24px;font-weight:500;margin:0 0 8px}.arduino-gate p{color:var(--arduino-muted);margin:0 0 16px}.arduino-status{margin:0;padding:12px 18px;color:var(--arduino-muted);font-size:13px}.arduino-demo[data-ready=true] .arduino-poster{display:none}.arduino-demo[data-running=true] .arduino-gate{display:none}.arduino-demo[data-running=false][data-ready=true] .arduino-live{display:none}.arduino-demo[data-running=false][data-ready=true] .arduino-poster{display:block}
+.arduino-toolbar{display:flex;gap:10px;align-items:center;padding:12px 16px}.arduino-modes,.arduino-actions{display:flex;gap:5px}.arduino-actions{margin-left:auto}.arduino-toolbar label{font-size:13px}.arduino-stage{position:relative}.arduino-visuals{position:relative}.arduino-room{height:480px;width:100%;overflow:hidden}.arduino-room canvas{display:block;width:100%;height:100%;touch-action:none}.arduino-sidebar{position:absolute;left:16px;top:12px;width:230px;pointer-events:none;background:var(--arduino-panel);padding:12px;border:1px solid var(--arduino-line);border-radius:4px;font-size:13px}.arduino-sensor-values{display:flex;gap:16px}.arduino-left{color:#65c9b1}.arduino-right{color:#f2bc68}.arduino-sidebar h3{font-size:14px;font-weight:500;margin:12px 0 6px}.arduino-reading-kind,.arduino-sensor-note{color:var(--arduino-muted);margin:7px 0 0}.arduino-log{list-style:none;margin:0;padding:0}.arduino-log li{margin-top:6px}.arduino-log li:not(:first-child){display:none}.arduino-touch{position:absolute;right:20px;bottom:16px;display:flex;align-items:center;gap:14px;padding:12px;background:var(--arduino-panel);border-radius:8px}.arduino-touch p{font-size:12px;color:var(--arduino-muted);margin:0}.arduino-stick{width:100px;height:100px;border:1px solid var(--arduino-line);border-radius:50%;display:grid;place-items:center;touch-action:none;user-select:none;background:var(--arduino-bg)}.arduino-stick i{width:38px;height:38px;background:var(--arduino-accent);opacity:.8;border-radius:50%;pointer-events:none}.arduino-stick[aria-disabled=true]{opacity:.4}.arduino-help,.arduino-note,.arduino-contact{margin:10px 18px;color:var(--arduino-muted);font-size:13px}.arduino-contact{color:var(--arduino-text)}
+@media(max-width:600px){.arduino-demo{min-height:680px}.arduino-toolbar{gap:7px;flex-wrap:wrap;padding:10px}.arduino-toolbar button{padding:8px 12px}.arduino-toolbar label{order:3;width:100%;display:flex;align-items:center;gap:8px}.arduino-toolbar select{flex:1}.arduino-room{height:435px}.arduino-sidebar{left:10px;top:8px;width:calc(100% - 46px);padding:10px}.arduino-sidebar h3,.arduino-sensor-note{display:none}.arduino-reading-kind{margin:4px 0}.arduino-log{font-size:12px}.arduino-touch{right:12px;bottom:12px;padding:8px}.arduino-touch p{display:none}.arduino-stick{width:94px;height:94px}.arduino-help{font-size:12px}.arduino-poster{height:610px;object-position:center}.arduino-gate{left:14px;right:14px;bottom:75px;max-width:none}.arduino-status{font-size:12px}}
+
 /* Shared by the page shell, case studies and site-owned controls. */
 :root {
   color-scheme: dark;
@@ -16,6 +23,7 @@
   --on-axis: #151b22;
   --clear: transparent;
   --backdrop: #0b1015e6;
+  --swerve-poster-background: linear-gradient(#090c12, #0b0f15 40%, #0b0f15 55%, #080b12);
   --reel-caption-bg: #151b22ed;
   --sim-shadow: #0b101526;
   --sim-sky: #253744;
@@ -644,6 +652,17 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
 }
 .cs-try .try-it, .cs-try .exploded-view, .cs-try .pcb-viewer { margin: 0 0 var(--space-7); max-width: 100%; }
 .cs-try > section:last-child { margin-bottom: 0; }
+.cs-head .cs-jumps { margin-top: var(--space-2); }
+.interactive-demo .hand-presets { margin-block: var(--space-3) var(--space-5); }
+.interactive-demo .demo-touch-guide { display: none; }
+@media (pointer: coarse) {
+  .interactive-demo .demo-key-guide { display: none; }
+  .interactive-demo .demo-touch-guide { display: inline; }
+}
+.cs-try .try-it > p:first-of-type:not(.demo-caption) {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-4);
+}
 .cs-gallery .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
 .cs-gallery .project-figure { margin: 0; }
 .cs-page .cs-gallery .media-frame {
@@ -716,6 +735,7 @@ figcaption { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; 
   .interactive-demo .rover-demo:not([data-ready="true"]) .rover-status { order: 2; }
   .interactive-demo .rover-visuals[data-view="split"] .rover-estimate { position: static; width: auto; border: 0; border-top: var(--hairline) solid var(--line); background: var(--clear); }
   .interactive-demo .rover-visuals[data-view="split"] .rover-map { height: var(--rover-map-height); }
+  .interactive-demo .rover-visuals[data-view="split"] .rover-room { height: clamp(12rem, 29svh, var(--rover-map-height)); }
   .interactive-demo .rover-visuals[data-view="split"] .rover-estimate figcaption { font-size: var(--text-sm); padding: var(--space-2) var(--space-3) 0; }
   .interactive-demo .rover-visuals[data-view="split"] .rover-estimate figcaption span { display: inline; }
 }

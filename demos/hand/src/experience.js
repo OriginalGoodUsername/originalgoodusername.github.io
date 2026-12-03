@@ -14,10 +14,10 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
       <div class="hand-view-tools"><button type="button" data-view="reset">Reset view</button><button type="button" data-view="front">Front view</button><button type="button" data-view="left" aria-label="Rotate view left">&#8592;</button><button type="button" data-view="right" aria-label="Rotate view right">&#8594;</button></div>
       <p class="hand-view-hint">Drag to look around. Scroll the page as usual.</p></div>
       <div class="hand-controls"><h3>Six servo channels</h3><p>Move a slider to change the hand.</p>
+        <div class="hand-presets"><button type="button" data-pose="open">Open hand</button><button type="button" data-pose="fist">Fist</button><button type="button" data-pose="point">Point</button></div>
         ${CHANNELS.map((j,i)=>`<div class="hand-channel"><label for="hand-channel-placeholder-${i}"><span>CH ${j.channel} &middot; ${j.name}</span><output data-angle="${i}"></output></label>
           <input type="range" data-channel="${i}" aria-label="CH ${j.channel} ${j.name}" min="${j.min_deg}" max="${j.max_deg}" step="1">
           <progress max="180" value="${j.open_deg}" aria-label="CH ${j.channel} ${j.name} servo value"></progress></div>`).join('')}
-        <div class="hand-presets"><button type="button" data-pose="open">Open hand</button><button type="button" data-pose="fist">Fist</button><button type="button" data-pose="point">Point</button></div>
       </div></div>
     <div class="hand-camera-panel"><div class="hand-preview" hidden><video playsinline muted aria-label="Mirrored camera preview"></video><canvas aria-hidden="true"></canvas></div>
       <div class="hand-camera-copy"><p class="hand-status" role="status">Slider mode. No camera is running.</p><p>Camera images stay on your device. Nothing is stored or sent.</p><button type="button" class="hand-stop-camera" hidden>Stop camera</button></div></div>
@@ -41,7 +41,7 @@ export function createExperience(host,{root,reducedMotion,onStop,onFailure}) {
     const narrow=viewport.clientWidth<500;
     // v10: lower target and slightly wider default view keep the whole electronics plate in frame.
     controls.target.set(.01,narrow?.178:.158,.012);
-    camera.position.set(.20,.12,.59).multiplyScalar(narrow?1.31:1.07).add(controls.target);controls.update();
+    camera.position.set(.20,.12,.59).multiplyScalar(narrow?1.31:1.13).add(controls.target);controls.update();
   }
   function frontCamera(){
     const narrow=viewport.clientWidth<500;

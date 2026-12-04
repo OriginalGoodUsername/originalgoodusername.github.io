@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="295" viewBox="0 0 480 295" role="img" aria-label="Two-link wrist geometry">
-  <rect width="480" height="295" rx="6" fill="#202a35"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M55 206L410 142" stroke="#aab7c4" stroke-width="2" stroke-dasharray="6 6"/>
-    <path d="M55 206L269 57L410 142" stroke="#80b4ee" stroke-width="8"/>
-    <path d="M237 79Q265 105 301 76" stroke="#ed8c7c" stroke-width="3"/>
-    <g stroke="#edf1f4" stroke-width="3" fill="#202a35"><circle cx="55" cy="206" r="9"/><circle cx="269" cy="57" r="9"/><circle cx="410" cy="142" r="9"/></g>
-    <g fill="#edf1f4" font-family="sans-serif" font-size="19"><text x="25" y="241">Shoulder</text><text x="245" y="33">Elbow</text><text x="391" y="177">Wrist</text><text x="91" y="118">20 cm</text><text x="350" y="88">12.5 cm</text><text x="207" y="204">d</text><text x="262" y="117">θ</text><text x="28" y="278">cos θ = (L₁² + L₂² − d²) / (2 L₁ L₂)</text></g></g>
-</svg>

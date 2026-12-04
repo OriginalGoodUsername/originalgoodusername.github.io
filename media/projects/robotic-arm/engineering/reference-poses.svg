@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="210" viewBox="0 0 480 210" role="img" aria-label="Shoulder horizontal zero and vertical ninety degree calibration references">
-  <rect width="480" height="210" rx="6" fill="#202a35"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <g stroke="#728292" stroke-width="2"><path d="M35 143h163 M283 143h145" stroke-dasharray="5 5"/></g>
-    <path d="M55 143h119 M315 143V34" stroke="#80b4ee" stroke-width="10"/>
-    <g fill="#151b22" stroke="#edf1f4" stroke-width="3"><circle cx="55" cy="143" r="10"/><circle cx="315" cy="143" r="10"/></g>
-    <path d="M208 103h45l-10-9m10 9-10 9 M335 143v-19h-20" stroke="#ed8c7c" stroke-width="3"/>
-    <g fill="#edf1f4" text-anchor="middle" font-family="sans-serif" font-size="20"><text x="110" y="185">0° · horizontal</text><text x="354" y="185">90° · vertical</text></g></g>
-</svg>
